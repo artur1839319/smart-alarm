@@ -1,41 +1,2614 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Умный будильник</title>
-  <script src="https://telegram.org"></script>
-  <style>
-    body {
-      background: #0f0f13;
-      color: #ffffff;
-      font-family: sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-      margin: 0;
-      text-align: center;
-    }
-    .badge {
-      background: #22c55e;
-      color: #000;
-      padding: 6px 14px;
-      border-radius: 20px;
-      font-weight: bold;
-      margin-bottom: 12px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Просыпайся легко! | Умный будильник</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; padding:0; background:#000; color:#fff; }
+  :root{
+    --bg:#000000;
+    --card:#1C1C1E;
+    --card2:#2C2C2E;
+    --sep:#2C2C2E;
+    --text:#FFFFFF;
+    --text2:#8E8E93;
+    --accent:#FF9F0A;
+    --gold1:#D4AF37;
+    --gold2:#F3E5AB;
+    --gold3:#C5A028;
+    --safe-top: max(var(--tg-content-safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px), env(safe-area-inset-top, 0px));
+    --safe-bottom: max(var(--tg-content-safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px));
+  }
+  body{
+    font-family:-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    text-rendering:optimizeLegibility;
+    overscroll-behavior-y:none;
+    min-height:100vh;
+    min-height:100dvh;
+    user-select:none;
+    -webkit-user-select:none;
+    touch-action:manipulation;
+    background:#000;
+  }
+  #app{
+    max-width:560px;
+    margin:0 auto;
+    padding-top:calc(var(--safe-top) + 26px);
+    padding-left:18px;
+    padding-right:18px;
+    padding-bottom:calc(var(--safe-bottom) + 30px);
+    min-height:100dvh;
+  }
+
+  /* ---------- HEADER ---------- */
+  .header h1{
+    margin:0;
+    font-size:24px;
+    font-weight:600;
+    letter-spacing:-0.6px;
+    line-height:1.15;
+  }
+  .header .sub{
+    margin-top:4px;
+    font-size:14px;
+    font-weight:400;
+    color:var(--text2);
+    letter-spacing:-0.1px;
+  }
+
+  /* ---------- PREMIUM BUTTON ---------- */
+  .premium-wrap{ display:flex; justify-content:center; margin:22px 0 6px; }
+  .premium-btn{
+    position:relative;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:5px;
+    min-width:270px;
+    max-width:100%;
+    padding:14px 26px 15px;
+    border:none;
+    border-radius:20px;
+    background:linear-gradient(135deg,#C5A028 0%, #F3E5AB 34%, #EBD794 50%, #D4AF37 70%, #B8912A 100%);
+    color:#2A1E06;
+    font-family:inherit;
+    box-shadow:0 10px 34px rgba(212,175,55,.20), inset 0 1px 0 rgba(255,255,255,.6), inset 0 -1px 0 rgba(0,0,0,.12);
+    cursor:pointer;
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .premium-btn:active{ transform:scale(.975); box-shadow:0 6px 20px rgba(212,175,55,.18), inset 0 1px 0 rgba(255,255,255,.5); }
+  .premium-btn .shine{
+    position:absolute;
+    top:-60%;
+    left:0;
+    width:72px;
+    height:220%;
+    background:linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.9) 50%, rgba(255,255,255,0) 100%);
+    filter:blur(4px);
+    pointer-events:none;
+    animation:shimmer 7s ease-in-out infinite;
+  }
+  @keyframes shimmer{
+    0%   { transform:translateX(-140px) skewX(-18deg); opacity:0; }
+    6%   { opacity:.85; }
+    26%  { transform:translateX(440px) skewX(-18deg); opacity:0; }
+    100% { transform:translateX(440px) skewX(-18deg); opacity:0; }
+  }
+  .premium-title{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:17px;
+    font-weight:700;
+    letter-spacing:3px;
+    position:relative;
+    z-index:1;
+  }
+  .premium-sub{
+    font-size:11.5px;
+    font-weight:500;
+    letter-spacing:.1px;
+    opacity:.72;
+    position:relative;
+    z-index:1;
+    text-align:center;
+  }
+
+  /* ---------- CURRENT TIME ---------- */
+  .clock-now{ text-align:center; margin:36px 0 8px; }
+  .now-time{
+    font-size:78px;
+    font-weight:200;
+    letter-spacing:-3.5px;
+    line-height:1;
+    font-variant-numeric:tabular-nums;
+    font-feature-settings:"tnum";
+  }
+  .now-date{
+    margin-top:9px;
+    font-size:15px;
+    font-weight:400;
+    color:var(--text2);
+    letter-spacing:-0.1px;
+  }
+
+  /* ---------- SECTIONS ---------- */
+  .section{ margin-top:32px; }
+  .section-head{
+    font-size:12.5px;
+    font-weight:600;
+    letter-spacing:.7px;
+    text-transform:uppercase;
+    color:var(--text2);
+    margin:0 4px 10px;
+  }
+  .card{
+    background:var(--card);
+    border-radius:18px;
+    overflow:hidden;
+  }
+
+  /* ---------- ALARMS ---------- */
+  .alarm{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:15px 16px 15px 20px;
+    margin-bottom:10px;
+    border-radius:18px;
+    background:var(--card);
+  }
+  .alarm-time{
+    background:none;
+    border:none;
+    padding:0;
+    color:#fff;
+    font-family:inherit;
+    font-size:42px;
+    font-weight:200;
+    letter-spacing:-1.8px;
+    line-height:1;
+    font-variant-numeric:tabular-nums;
+    cursor:pointer;
+    transition:color .25s ease, opacity .25s ease;
+  }
+  .alarm.off .alarm-time{ color:#5A5A5E; }
+  .alarm-right{ display:flex; align-items:center; gap:14px; }
+  .alarm-del{
+    width:26px;height:26px;
+    display:flex;align-items:center;justify-content:center;
+    background:none;border:none;padding:0;
+    color:#5A5A5E;
+    cursor:pointer;
+    transition:color .2s;
+  }
+  .alarm-del:active{ color:#FF453A; }
+  .add-btn{
+    width:100%;
+    margin-top:6px;
+    padding:16px;
+    border:none;
+    border-radius:16px;
+    background:var(--accent);
+    color:#000;
+    font-family:inherit;
+    font-size:16px;
+    font-weight:600;
+    letter-spacing:-0.2px;
+    cursor:pointer;
+    transition:transform .15s ease, opacity .15s ease;
+  }
+  .add-btn:active{ transform:scale(.98); opacity:.88; }
+
+  /* ---------- SWITCH ---------- */
+  .switch{
+    position:relative;
+    width:51px;
+    height:31px;
+    border-radius:16px;
+    background:#39393D;
+    flex:none;
+    cursor:pointer;
+    transition:background .25s cubic-bezier(.4,0,.2,1);
+  }
+  .switch::after{
+    content:"";
+    position:absolute;
+    top:2px;
+    left:2px;
+    width:27px;
+    height:27px;
+    border-radius:50%;
+    background:#fff;
+    box-shadow:0 2px 5px rgba(0,0,0,.35);
+    transition:transform .25s cubic-bezier(.4,0,.2,1);
+  }
+  .switch.on{ background:var(--accent); }
+  .switch.on::after{ transform:translateX(20px); }
+  .switch.small{ width:44px; height:26px; border-radius:14px; }
+  .switch.small::after{ width:22px; height:22px; }
+  .switch.small.on::after{ transform:translateX(18px); }
+
+  /* ---------- ROWS ---------- */
+  .row{
+    position:relative;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:13px 16px;
+    cursor:pointer;
+    transition:background .18s;
+  }
+  .row:active{ background:#232325; }
+  .row + .row::before{
+    content:"";
+    position:absolute;
+    top:0; left:62px; right:0;
+    height:.5px;
+    background:var(--sep);
+  }
+  .row.no-sep::before{ display:none; }
+  .row-main{ flex:1; min-width:0; }
+  .row-title{
+    font-size:16px;
+    font-weight:500;
+    letter-spacing:-0.2px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .row-sub{
+    margin-top:2px;
+    font-size:12.5px;
+    font-weight:400;
+    color:var(--text2);
+    letter-spacing:-0.1px;
+  }
+  .play-btn{
+    width:36px;height:36px;
+    flex:none;
+    display:flex;align-items:center;justify-content:center;
+    border:none;
+    border-radius:50%;
+    background:#2C2C2E;
+    color:#fff;
+    cursor:pointer;
+    transition:background .22s, color .22s, transform .15s;
+  }
+  .play-btn:active{ transform:scale(.9); }
+  .play-btn.playing{ background:var(--accent); color:#000; }
+  .check{
+    width:22px;
+    flex:none;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--accent);
+    opacity:0;
+    transform:scale(.7);
+    transition:opacity .22s, transform .22s;
+  }
+  .row.selected .check{ opacity:1; transform:scale(1); }
+  .radio{
+    width:22px;height:22px;
+    flex:none;
+    border-radius:50%;
+    border:1.5px solid #48484A;
+    display:flex;align-items:center;justify-content:center;
+    transition:border-color .22s, background .22s;
+  }
+  .radio::after{
+    content:"";
+    width:9px;height:9px;
+    border-radius:50%;
+    background:#000;
+    opacity:0;
+    transition:opacity .2s;
+  }
+  .row.selected .radio{ border-color:var(--accent); background:var(--accent); }
+  .row.selected .radio::after{ opacity:1; }
+
+  /* ---------- PHOTO SETUP ---------- */
+  .photo-setup{
+    display:none;
+    align-items:center;
+    gap:14px;
+    padding:13px 16px;
+    margin-top:10px;
+    border-radius:18px;
+    background:var(--card);
+  }
+  .photo-thumb{
+    width:46px;height:46px;
+    flex:none;
+    border-radius:12px;
+    background:#2C2C2E;
+    background-size:cover;
+    background-position:center;
+    display:flex;align-items:center;justify-content:center;
+    color:#5A5A5E;
+    font-size:18px;
+  }
+  .small-btn{
+    flex:none;
+    padding:9px 16px;
+    border:none;
+    border-radius:12px;
+    background:#2C2C2E;
+    color:var(--accent);
+    font-family:inherit;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    transition:background .18s, transform .15s;
+  }
+  .small-btn:active{ background:#3A3A3C; transform:scale(.96); }
+
+  /* ---------- GHOST BUTTON ---------- */
+  .ghost-btn{
+    width:100%;
+    margin-top:10px;
+    padding:14px;
+    border:1px solid #2C2C2E;
+    border-radius:16px;
+    background:transparent;
+    color:var(--text2);
+    font-family:inherit;
+    font-size:15px;
+    font-weight:500;
+    letter-spacing:-0.2px;
+    cursor:pointer;
+    transition:background .18s, color .18s, transform .15s;
+  }
+  .ghost-btn:active{ background:#131315; color:#fff; transform:scale(.99); }
+
+  /* ---------- INSURANCE ---------- */
+  .insurance{
+    display:flex;
+    align-items:center;
+    gap:18px;
+    padding:16px 18px;
+  }
+  .insurance-title{
+    font-size:16px;
+    font-weight:500;
+    letter-spacing:-0.2px;
+  }
+  .insurance-desc{
+    margin-top:5px;
+    font-size:12.5px;
+    line-height:1.4;
+    color:var(--text2);
+    letter-spacing:-0.1px;
+  }
+
+  /* ---------- NIGHT BUTTON ---------- */
+  .night-btn{
+    width:100%;
+    margin-top:36px;
+    padding:18px;
+    border:none;
+    border-radius:18px;
+    background:linear-gradient(135deg,#FF9F0A 0%, #FF7A00 100%);
+    color:#000;
+    font-family:inherit;
+    font-size:17px;
+    font-weight:600;
+    letter-spacing:-0.2px;
+    box-shadow:0 12px 34px rgba(255,159,10,.22);
+    cursor:pointer;
+    transition:transform .16s ease, box-shadow .16s ease;
+  }
+  .night-btn:active{ transform:scale(.98); box-shadow:0 6px 18px rgba(255,159,10,.18); }
+
+  /* ---------- PREMIUM TEST ---------- */
+  .premium-test{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    margin-top:30px;
+    font-size:12.5px;
+    color:var(--text2);
+    letter-spacing:-0.1px;
+    flex-wrap:wrap;
+  }
+  .premium-test .switch{ cursor:pointer; }
+
+  /* ---------- BACKDROP / SHEETS ---------- */
+  .backdrop{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.62);
+    -webkit-backdrop-filter:blur(8px);
+    backdrop-filter:blur(8px);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .32s ease;
+    z-index:100;
+  }
+  .backdrop.show{ opacity:1; pointer-events:auto; }
+
+  .sheet{
+    position:fixed;
+    left:0; right:0; bottom:0;
+    background:#1C1C1E;
+    border-radius:24px 24px 0 0;
+    transform:translateY(110%);
+    transition:transform .42s cubic-bezier(.32,.72,0,1);
+    z-index:101;
+    padding:10px 20px calc(var(--safe-bottom) + 22px);
+    max-height:88vh;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  .sheet.show{ transform:translateY(0); }
+  .sheet-handle{
+    width:36px;height:5px;
+    border-radius:3px;
+    background:#3A3A3C;
+    margin:0 auto 14px;
+  }
+  .sheet-title{
+    font-size:19px;
+    font-weight:600;
+    letter-spacing:-0.4px;
+    text-align:center;
+    margin-bottom:4px;
+  }
+  .sheet-sub{
+    font-size:13px;
+    color:var(--text2);
+    text-align:center;
+    margin-bottom:14px;
+  }
+  .primary-btn{
+    width:100%;
+    margin-top:16px;
+    padding:16px;
+    border:none;
+    border-radius:16px;
+    background:var(--accent);
+    color:#000;
+    font-family:inherit;
+    font-size:16px;
+    font-weight:600;
+    letter-spacing:-0.2px;
+    cursor:pointer;
+    transition:transform .15s, opacity .15s;
+  }
+  .primary-btn:active{ transform:scale(.98); opacity:.9; }
+
+  /* ---------- PREMIUM SHEET ---------- */
+  .premium-hero{ text-align:center; padding:6px 0 4px; }
+  .premium-hero .crown-big{
+    font-size:34px;
+    line-height:1;
+    filter:drop-shadow(0 4px 16px rgba(212,175,55,.5));
+  }
+  .premium-hero h2{
+    margin:12px 0 6px;
+    font-size:22px;
+    font-weight:700;
+    letter-spacing:3px;
+    background:linear-gradient(135deg,#F3E5AB,#D4AF37);
+    -webkit-background-clip:text;
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
+    color:#D4AF37;
+  }
+  .premium-hero p{
+    margin:0;
+    font-size:13px;
+    color:var(--text2);
+  }
+  .premium-list{
+    list-style:none;
+    margin:20px 0 4px;
+    padding:0;
+    background:#2C2C2E;
+    border-radius:16px;
+    overflow:hidden;
+  }
+  .premium-list li{
+    position:relative;
+    padding:14px 18px 14px 44px;
+    font-size:14.5px;
+    font-weight:400;
+    letter-spacing:-0.1px;
+  }
+  .premium-list li + li::before{
+    content:"";
+    position:absolute;
+    top:0; left:44px; right:0;
+    height:.5px;
+    background:#3A3A3C;
+  }
+  .premium-list li::after{
+    content:"✓";
+    position:absolute;
+    left:18px;
+    top:50%;
+    transform:translateY(-50%);
+    color:var(--accent);
+    font-size:14px;
+    font-weight:700;
+  }
+
+  /* ---------- PICKER ---------- */
+  .picker-wrap{
+    position:relative;
+    margin:6px auto 0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:2px;
+  }
+  .picker{
+    position:relative;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:220px;
+    width:100%;
+    max-width:280px;
+  }
+  .picker-highlight{
+    position:absolute;
+    left:6px; right:6px;
+    top:88px;
+    height:44px;
+    border-radius:12px;
+    background:#2C2C2E;
+    pointer-events:none;
+    z-index:0;
+  }
+  .picker::before,
+  .picker::after{
+    content:"";
+    position:absolute;
+    left:0; right:0;
+    height:70px;
+    pointer-events:none;
+    z-index:2;
+  }
+  .picker::before{
+    top:0;
+    background:linear-gradient(to bottom, #1C1C1E 8%, rgba(28,28,30,0) 100%);
+  }
+  .picker::after{
+    bottom:0;
+    background:linear-gradient(to top, #1C1C1E 8%, rgba(28,28,30,0) 100%);
+  }
+  .picker-col{
+    position:relative;
+    z-index:1;
+    width:88px;
+    height:220px;
+    overflow-y:scroll;
+    scroll-snap-type:y mandatory;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+    text-align:center;
+  }
+  .picker-col::-webkit-scrollbar{ display:none; }
+  .picker-col::before,
+  .picker-col::after{
+    content:"";
+    display:block;
+    height:88px;
+  }
+  .picker-item{
+    height:44px;
+    line-height:44px;
+    scroll-snap-align:center;
+    font-size:30px;
+    font-weight:300;
+    letter-spacing:-0.5px;
+    color:#6E6E73;
+    font-variant-numeric:tabular-nums;
+    transition:color .18s ease;
+  }
+  .picker-item.active{ color:#FFFFFF; }
+  .picker-sep{
+    position:relative;
+    z-index:1;
+    font-size:26px;
+    font-weight:300;
+    color:#6E6E73;
+    width:16px;
+    text-align:center;
+  }
+
+  /* ---------- FULLSCREEN OVERLAYS ---------- */
+  .fullscreen{
+    position:fixed;
+    inset:0;
+    background:#000;
+    z-index:200;
+    display:flex;
+    flex-direction:column;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .35s ease;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  .fullscreen.show{ opacity:1; pointer-events:auto; }
+  .fs-content{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    padding:calc(var(--safe-top) + 22px) 20px calc(var(--safe-bottom) + 26px);
+    min-height:100%;
+  }
+  .fs-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+  }
+  .fs-title{
+    font-size:22px;
+    font-weight:600;
+    letter-spacing:-0.5px;
+  }
+  .fs-sub{
+    margin-top:5px;
+    font-size:13.5px;
+    color:var(--text2);
+    letter-spacing:-0.1px;
+    line-height:1.35;
+  }
+  .fs-close{
+    display:none;
+    width:34px;height:34px;
+    flex:none;
+    align-items:center;
+    justify-content:center;
+    border:none;
+    border-radius:50%;
+    background:#1C1C1E;
+    color:#8E8E93;
+    font-size:15px;
+    font-family:inherit;
+    cursor:pointer;
+  }
+  .fs-close:active{ background:#2C2C2E; }
+
+  /* ---------- MEMORY GAME ---------- */
+  .mem-grid{
+    width:100%;
+    max-width:330px;
+    margin:auto;
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:12px;
+  }
+  .mem-cell{
+    aspect-ratio:1 / 1;
+    border-radius:18px;
+    background:#1C1C1E;
+    transition:background .16s ease, box-shadow .16s ease, transform .16s ease;
+  }
+  .mem-cell.flash{
+    background:var(--accent);
+    box-shadow:0 0 26px rgba(255,159,10,.55);
+    transform:scale(1.02);
+  }
+  #memStart{
+    margin-top:26px;
+    max-width:330px;
+    width:100%;
+    align-self:center;
+  }
+
+  /* ---------- MATH ---------- */
+  .math-progress{
+    margin-top:26px;
+    text-align:center;
+    font-size:13px;
+    color:var(--text2);
+    letter-spacing:.4px;
+  }
+  .math-question{
+    margin:18px 0 6px;
+    text-align:center;
+    font-size:48px;
+    font-weight:200;
+    letter-spacing:-1.5px;
+    font-variant-numeric:tabular-nums;
+  }
+  .math-answer{
+    text-align:center;
+    font-size:30px;
+    font-weight:300;
+    letter-spacing:0;
+    min-height:42px;
+    color:var(--accent);
+    font-variant-numeric:tabular-nums;
+  }
+  .math-answer.shake{ animation:shake .4s ease; }
+  @keyframes shake{
+    0%,100%{ transform:translateX(0); }
+    20%{ transform:translateX(-9px); }
+    40%{ transform:translateX(9px); }
+    60%{ transform:translateX(-6px); }
+    80%{ transform:translateX(6px); }
+  }
+  .keypad{
+    width:100%;
+    max-width:340px;
+    align-self:center;
+    margin-top:auto;
+    padding-top:24px;
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:10px;
+  }
+  .key{
+    height:62px;
+    border:none;
+    border-radius:16px;
+    background:#1C1C1E;
+    color:#fff;
+    font-family:inherit;
+    font-size:24px;
+    font-weight:300;
+    letter-spacing:-0.5px;
+    cursor:pointer;
+    transition:background .15s, transform .1s;
+  }
+  .key:active{ background:#2C2C2E; transform:scale(.96); }
+  .key-ok{ background:var(--accent); color:#000; font-weight:600; }
+  .key-ok:active{ background:#FFB340; }
+
+  /* ---------- PHOTO QUEST ---------- */
+  .photo-preview{
+    margin:28px auto 0;
+    width:100%;
+    max-width:300px;
+    aspect-ratio:3 / 4;
+    border-radius:20px;
+    background:#111113;
+    border:1px solid #1C1C1E;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    color:#48484A;
+    font-size:13px;
+  }
+  .photo-preview img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  .photo-result{
+    margin-top:18px;
+    text-align:center;
+    font-size:15px;
+    font-weight:500;
+    color:var(--text2);
+    min-height:22px;
+    letter-spacing:-0.1px;
+  }
+
+  /* ---------- MORNING ---------- */
+  .morning-content{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:calc(var(--safe-top) + 24px) 26px calc(var(--safe-bottom) + 30px);
+  }
+  .morning-sun{
+    font-size:58px;
+    line-height:1;
+    margin-bottom:22px;
+    filter:drop-shadow(0 6px 26px rgba(255,159,10,.45));
+    animation:pulse 3.2s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{ transform:scale(1); opacity:1; }
+    50%{ transform:scale(1.07); opacity:.92; }
+  }
+  .morning-title{
+    margin:0;
+    font-size:30px;
+    font-weight:600;
+    letter-spacing:-0.8px;
+  }
+  .morning-wish{
+    margin:14px 0 0;
+    font-size:15.5px;
+    line-height:1.5;
+    color:var(--text2);
+    max-width:300px;
+  }
+  #morningClose{ max-width:300px; margin-top:34px; }
+
+  /* ---------- NIGHT ---------- */
+  .night{
+    position:fixed;
+    inset:0;
+    background:#000;
+    z-index:150;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .7s ease;
+    padding:0 24px;
+  }
+  .night.show{ opacity:1; pointer-events:auto; }
+  .night-clock{
+    font-size:74px;
+    font-weight:200;
+    letter-spacing:-3px;
+    line-height:1;
+    color:rgba(255,255,255,.20);
+    font-variant-numeric:tabular-nums;
+    transition:color .5s;
+  }
+  .night-alarm{
+    margin-top:16px;
+    font-size:14px;
+    letter-spacing:.2px;
+    color:rgba(255,255,255,.28);
+  }
+  .night-hint{
+    margin-top:34px;
+    font-size:12px;
+    letter-spacing:.1px;
+    color:rgba(255,255,255,.14);
+    text-align:center;
+  }
+  .night-exit{
+    margin-top:44px;
+    padding:12px 26px;
+    border:none;
+    background:none;
+    color:rgba(255,255,255,.17);
+    font-family:inherit;
+    font-size:14px;
+    letter-spacing:-0.1px;
+    cursor:pointer;
+    transition:color .3s;
+  }
+  .night-exit:active{ color:rgba(255,255,255,.45); }
+
+  /* ---------- TOAST ---------- */
+  #toast{
+    position:fixed;
+    left:50%;
+    bottom:calc(var(--safe-bottom) + 96px);
+    transform:translate(-50%, 14px);
+    background:rgba(44,44,46,.96);
+    -webkit-backdrop-filter:blur(20px);
+    backdrop-filter:blur(20px);
+    color:#fff;
+    padding:12px 22px;
+    border-radius:15px;
+    font-size:14px;
+    font-weight:500;
+    letter-spacing:-0.1px;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .28s ease, transform .28s ease;
+    z-index:300;
+    white-space:nowrap;
+    box-shadow:0 10px 30px rgba(0,0,0,.5);
+  }
+  #toast.show{ opacity:1; transform:translate(-50%, 0); }
+
+  .hidden{ display:none !important; }
+</style>
 </head>
 <body>
-  <div class="badge">✅ Связь работает!</div>
-  <h2>Просыпайся легко! ☀️</h2>
-  <p>Базовый каркас Mini App успешно подключен.</p>
-  <script>
-    const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
-  </script>
+
+<div id="app">
+  <header class="header">
+    <h1>Просыпайся легко!</h1>
+    <div class="sub">Умный будильник</div>
+  </header>
+
+  <div class="premium-wrap">
+    <button class="premium-btn" id="premiumBtn">
+      <span class="shine"></span>
+      <span class="premium-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M3 7.2l4.2 4.1L12 4.6l4.8 6.7L21 7.2l-2 12.1H5L3 7.2z"/>
+        </svg>
+        PREMIUM
+      </span>
+      <span class="premium-sub">До 5 будильников • Своя мелодия • Страховка</span>
+    </button>
+  </div>
+
+  <section class="clock-now">
+    <div class="now-time" id="nowTime">--:--</div>
+    <div class="now-date" id="nowDate">—</div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">Будильники</div>
+    <div id="alarmsList"></div>
+    <button class="add-btn" id="addAlarmBtn">+ Добавить будильник</button>
+  </section>
+
+  <section class="section">
+    <div class="section-head">Мелодия пробуждения</div>
+    <div class="card" id="melodyList"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">Задание для отключения</div>
+    <div class="card" id="taskList"></div>
+    <div class="photo-setup" id="photoSetup">
+      <div class="photo-thumb" id="photoThumb">📷</div>
+      <div class="row-main">
+        <div class="row-title">Предмет для фото-квеста</div>
+        <div class="row-sub" id="photoStatus">Не задан</div>
+      </div>
+      <button class="small-btn" id="photoPick">Фото</button>
+    </div>
+    <button class="ghost-btn" id="testTaskBtn">Проверить задание</button>
+  </section>
+
+  <section class="section">
+    <div class="card insurance">
+      <div class="row-main">
+        <div class="insurance-title">Страховка от бота</div>
+        <div class="insurance-desc">Если ночью вы случайно закроете приложение, бот в Telegram разбудит вас настойчивыми пуш-уведомлениями.</div>
+      </div>
+      <div class="switch" id="insuranceSwitch"></div>
+    </div>
+  </section>
+
+  <button class="night-btn" id="nightBtn">Ночной режим</button>
+
+  <div class="premium-test">
+    <span>[Тест интерфейса]</span>
+    <span>Режим Premium:</span>
+    <div class="switch small" id="premiumTestSwitch"></div>
+    <span id="premiumTestLabel">ВЫКЛ</span>
+  </div>
+</div>
+
+<!-- BACKDROP -->
+<div class="backdrop" id="backdrop"></div>
+
+<!-- PREMIUM SHEET -->
+<div class="sheet" id="premiumSheet">
+  <div class="sheet-handle"></div>
+  <div class="premium-hero">
+    <div class="crown-big">👑</div>
+    <h2>PREMIUM</h2>
+    <p>Максимум спокойствия для вашего утра</p>
+  </div>
+  <ul class="premium-list">
+    <li>До 5 будильников одновременно</li>
+    <li>Своя мелодия из «Файлов» телефона</li>
+    <li>Страховка от бота в Telegram</li>
+    <li>Фото-квест и все задания</li>
+    <li>Приоритетная поддержка</li>
+  </ul>
+  <button class="primary-btn" id="premiumClose">Понятно</button>
+</div>
+
+<!-- PICKER SHEET -->
+<div class="sheet" id="pickerSheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-title">Время будильника</div>
+  <div class="sheet-sub">Прокрутите колёса, чтобы выбрать часы и минуты</div>
+  <div class="picker-wrap">
+    <div class="picker">
+      <div class="picker-highlight"></div>
+      <div class="picker-col" id="colH"></div>
+      <div class="picker-sep">:</div>
+      <div class="picker-col" id="colM"></div>
+    </div>
+  </div>
+  <button class="primary-btn" id="pickerDone">Готово</button>
+</div>
+
+<!-- MEMORY TASK -->
+<div class="fullscreen" id="taskMemory">
+  <div class="fs-content">
+    <div class="fs-head">
+      <div>
+        <div class="fs-title">Игра на память</div>
+        <div class="fs-sub" id="memStatus">Нажмите, когда будете готовы</div>
+      </div>
+      <button class="fs-close" data-close="taskMemory">✕</button>
+    </div>
+    <div class="mem-grid" id="memGrid">
+      <div class="mem-cell"></div><div class="mem-cell"></div><div class="mem-cell"></div>
+      <div class="mem-cell"></div><div class="mem-cell"></div><div class="mem-cell"></div>
+      <div class="mem-cell"></div><div class="mem-cell"></div><div class="mem-cell"></div>
+    </div>
+    <button class="primary-btn" id="memStart">Ты готов?</button>
+  </div>
+</div>
+
+<!-- MATH TASK -->
+<div class="fullscreen" id="taskMath">
+  <div class="fs-content">
+    <div class="fs-head">
+      <div>
+        <div class="fs-title">Математика</div>
+        <div class="fs-sub">Решите 3 примера подряд, чтобы выключить будильник</div>
+      </div>
+      <button class="fs-close" data-close="taskMath">✕</button>
+    </div>
+    <div class="math-progress" id="mathProgress">Пример 1 из 3</div>
+    <div class="math-question" id="mathQuestion">—</div>
+    <div class="math-answer" id="mathAnswer">—</div>
+    <div class="keypad" id="keypad"></div>
+  </div>
+</div>
+
+<!-- PHOTO TASK -->
+<div class="fullscreen" id="taskPhoto">
+  <div class="fs-content">
+    <div class="fs-head">
+      <div>
+        <div class="fs-title">Фото-квест</div>
+        <div class="fs-sub">Сфотографируйте тот же предмет, что и вечером</div>
+      </div>
+      <button class="fs-close" data-close="taskPhoto">✕</button>
+    </div>
+    <div class="photo-preview" id="photoPreview">Снимок появится здесь</div>
+    <div class="photo-result" id="photoResult"></div>
+    <button class="primary-btn" id="photoShot">Сделать фото</button>
+  </div>
+</div>
+
+<!-- MORNING -->
+<div class="fullscreen" id="morningScreen">
+  <div class="morning-content">
+    <div class="morning-sun">☀️</div>
+    <h2 class="morning-title">Доброе утро!</h2>
+    <p class="morning-wish" id="morningWish"></p>
+    <button class="primary-btn" id="morningClose">Отлично</button>
+  </div>
+</div>
+
+<!-- NIGHT -->
+<div class="night" id="nightOverlay">
+  <div class="night-clock" id="nightClock">--:--</div>
+  <div class="night-alarm" id="nightAlarm">Будильник — 06:00</div>
+  <div class="night-hint">Не блокируйте экран и не выключайте звук</div>
+  <button class="night-exit" id="nightExit">Выйти</button>
+</div>
+
+<div id="toast"></div>
+
+<input type="file" accept="audio/*" id="customUploadInput" hidden>
+<input type="file" accept="image/*" capture="environment" id="refPhotoInput" hidden>
+<input type="file" accept="image/*" capture="environment" id="questPhotoInput" hidden>
+
+<script>
+/* ============================================================
+   1. TELEGRAM WEB APP
+   ============================================================ */
+var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+
+(function initTelegram(){
+  if(!tg) return;
+  try { tg.ready(); } catch(e){}
+  try { tg.expand(); } catch(e){}
+  try { if(tg.requestFullscreen) tg.requestFullscreen(); } catch(e){}
+  try { if(tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch(e){}
+  try { tg.setHeaderColor('#000000'); } catch(e){}
+  try { tg.setBackgroundColor('#000000'); } catch(e){}
+})();
+
+function haptic(kind){
+  if(!tg || !tg.HapticFeedback) return;
+  try{
+    if(kind === 'select') tg.HapticFeedback.selectionChanged();
+    else if(kind === 'impact') tg.HapticFeedback.impactOccurred('medium');
+    else if(kind === 'light') tg.HapticFeedback.impactOccurred('light');
+    else if(kind === 'success') tg.HapticFeedback.notificationOccurred('success');
+    else if(kind === 'error') tg.HapticFeedback.notificationOccurred('error');
+    else if(kind === 'warning') tg.HapticFeedback.notificationOccurred('warning');
+  }catch(e){}
+}
+
+/* ============================================================
+   2. HELPERS
+   ============================================================ */
+function $(sel){ return document.querySelector(sel); }
+function pad(n){ return String(n).padStart(2,'0'); }
+function clamp(v, a, b){ return Math.min(b, Math.max(a, v)); }
+function rnd(a, b){ return Math.floor(Math.random() * (b - a + 1)) + a; }
+function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+var toastTimer = null;
+function toast(msg){
+  var t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2100);
+}
+
+var MONTHS = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+var DAYS = ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+
+/* ============================================================
+   3. STORAGE + STATE
+   ============================================================ */
+var store = {
+  get: function(k, d){
+    try{
+      var v = localStorage.getItem('easyalarm_' + k);
+      return (v === null || v === undefined) ? d : JSON.parse(v);
+    }catch(e){ return d; }
+  },
+  set: function(k, v){
+    try{ localStorage.setItem('easyalarm_' + k, JSON.stringify(v)); }catch(e){}
+  }
+};
+
+var state = {
+  premium: store.get('premium', false),
+  alarms: store.get('alarms', [{ id: 1, h: 6, m: 0, on: true }]),
+  melody: store.get('melody', 'soft'),
+  task: store.get('task', 'memory'),
+  insurance: store.get('insurance', false),
+  customName: store.get('customName', ''),
+  photoRef: null,
+  firing: false,
+  night: false
+};
+
+if(!Array.isArray(state.alarms) || state.alarms.length === 0){
+  state.alarms = [{ id: 1, h: 6, m: 0, on: true }];
+}
+
+function save(){
+  store.set('premium', state.premium);
+  store.set('alarms', state.alarms);
+  store.set('melody', state.melody);
+  store.set('task', state.task);
+  store.set('insurance', state.insurance);
+  store.set('customName', state.customName);
+}
+
+/* ============================================================
+   4. AUDIO ENGINE (WEB AUDIO SYNTH)
+   ============================================================ */
+var NOTE = {
+  A2: 110.00, B2: 123.47,
+  C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, B3: 246.94,
+  C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+  C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77,
+  C6: 1046.50, D6: 1174.66, E6: 1318.51, G6: 1567.98
+};
+
+var audioCtx = null;
+var player = null;
+var melodyPlaying = null;
+
+function getCtx(){
+  if(!audioCtx){
+    var AC = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AC();
+  }
+  if(audioCtx.state === 'suspended'){ audioCtx.resume(); }
+  return audioCtx;
+}
+
+function tone(ctx, out, t, freq, dur, type, gain, attack){
+  var o = ctx.createOscillator();
+  o.type = type || 'sine';
+  o.frequency.setValueAtTime(freq, t);
+  var g = ctx.createGain();
+  var a = (attack === undefined) ? 0.02 : attack;
+  var peak = Math.max(gain, 0.0003);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + a);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g);
+  g.connect(out);
+  o.start(t);
+  o.stop(t + dur + 0.05);
+  return o;
+}
+
+function sweep(ctx, out, t, f0, f1, dur, gain){
+  var o = ctx.createOscillator();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(f0, t);
+  o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  var g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(Math.max(gain, 0.0003), t + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g);
+  g.connect(out);
+  o.start(t);
+  o.stop(t + dur + 0.05);
+}
+
+var MELODIES = {
+  soft: {
+    title: 'Аккуратная',
+    desc: 'Нежные синусоидальные переливы',
+    loop: 8,
+    schedule: function(ctx, out, t0){
+      var seq = [
+        [0.0, 'C5', 1.8], [1.0, 'E5', 1.4], [2.0, 'G5', 2.0],
+        [4.0, 'E5', 1.4], [5.0, 'G5', 1.4], [6.0, 'C6', 2.4]
+      ];
+      for(var i = 0; i < seq.length; i++){
+        tone(ctx, out, t0 + seq[i][0], NOTE[seq[i][1]], seq[i][2], 'sine', 0.22, 0.28);
+      }
+      tone(ctx, out, t0, NOTE.C4, 7.6, 'sine', 0.09, 1.0);
+      tone(ctx, out, t0, NOTE.G4, 7.6, 'sine', 0.07, 1.0);
+      tone(ctx, out, t0 + 4.0, NOTE.F4, 3.6, 'sine', 0.06, 0.9);
+    }
+  },
+  bass: {
+    title: 'Бас',
+    desc: 'Глубокий низкочастотный ритм',
+    loop: 4,
+    schedule: function(ctx, out, t0){
+      for(var i = 0; i < 4; i++){
+        sweep(ctx, out, t0 + i, 115, 44, 0.52, 0.55);
+        sweep(ctx, out, t0 + i + 0.5, 92, 40, 0.36, 0.30);
+      }
+      var line = [[0.0,'A3'],[0.5,'A3'],[1.0,'C4'],[1.5,'A3'],[2.0,'E3'],[2.5,'E3'],[3.0,'G3'],[3.5,'E3']];
+      for(var j = 0; j < line.length; j++){
+        tone(ctx, out, t0 + line[j][0], NOTE[line[j][1]], 0.42, 'triangle', 0.15, 0.02);
+      }
+    }
+  },
+  classic: {
+    title: 'Классическая',
+    desc: 'Гармоничная золотая середина',
+    loop: 8,
+    schedule: function(ctx, out, t0){
+      var mel = [
+        [0.0,'C5'],[0.5,'E5'],[1.0,'G5'],[1.5,'C6'],[2.0,'G5'],[2.5,'E5'],[3.0,'G5'],[3.5,'C6'],
+        [4.0,'A5'],[4.5,'F5'],[5.0,'A5'],[5.5,'C6'],[6.0,'G5'],[6.5,'E5'],[7.0,'C5'],[7.5,'E5']
+      ];
+      for(var i = 0; i < mel.length; i++){
+        tone(ctx, out, t0 + mel[i][0], NOTE[mel[i][1]], 0.55, 'triangle', 0.17, 0.015);
+      }
+      tone(ctx, out, t0, NOTE.C3, 3.9, 'sine', 0.10, 0.2);
+      tone(ctx, out, t0 + 4.0, NOTE.F3, 3.9, 'sine', 0.10, 0.2);
+    }
+  },
+  summer: {
+    title: 'Летнее поле',
+    desc: 'Лёгкая, воздушная и светлая',
+    loop: 6,
+    schedule: function(ctx, out, t0){
+      var arp = ['D5','F5','A5','D6','A5','F5'];
+      for(var bar = 0; bar < 2; bar++){
+        for(var i = 0; i < arp.length; i++){
+          var t = t0 + bar * 3 + i * 0.25;
+          tone(ctx, out, t, NOTE[arp[i]], 0.55, 'sine', 0.13, 0.008);
+          tone(ctx, out, t, NOTE[arp[i]] * 2, 0.30, 'sine', 0.035, 0.006);
+        }
+      }
+      tone(ctx, out, t0, NOTE.D4, 2.9, 'sine', 0.07, 0.6);
+      tone(ctx, out, t0 + 3.0, NOTE.G4, 2.9, 'sine', 0.07, 0.6);
+    }
+  },
+  hard: {
+    title: 'Жёсткая',
+    desc: 'Пробивной и резкий сигнал',
+    loop: 2,
+    schedule: function(ctx, out, t0){
+      for(var i = 0; i < 8; i++){
+        var f = (i % 2 === 0) ? 880 : 1180;
+        tone(ctx, out, t0 + i * 0.25, f, 0.15, 'square', 0.115, 0.004);
+      }
+      sweep(ctx, out, t0, 200, 90, 0.9, 0.16);
+      tone(ctx, out, t0 + 1.0, NOTE.E5, 0.12, 'square', 0.10, 0.004);
+      tone(ctx, out, t0 + 1.12, NOTE.G5, 0.12, 'square', 0.10, 0.004);
+    }
+  }
+};
+
+var MELODY_ORDER = ['soft','bass','classic','summer','hard'];
+
+function playMelody(key){
+  stopMelody();
+  if(key === 'custom'){ playCustomBuffer(); return; }
+  var m = MELODIES[key];
+  if(!m){ m = MELODIES.soft; key = 'soft'; }
+  var ctx = getCtx();
+
+  var master = ctx.createGain();
+  master.gain.setValueAtTime(0.0001, ctx.currentTime);
+  master.gain.exponentialRampToValueAtTime(0.9, ctx.currentTime + 0.55);
+
+  var comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -16;
+  comp.knee.value = 24;
+  comp.ratio.value = 8;
+  comp.attack.value = 0.003;
+  comp.release.value = 0.25;
+
+  master.connect(comp);
+  comp.connect(ctx.destination);
+
+  var next = ctx.currentTime + 0.12;
+  m.schedule(ctx, master, next);
+  next += m.loop;
+
+  var timer = setInterval(function(){
+    if(next < ctx.currentTime + 2.2){
+      m.schedule(ctx, master, next);
+      next += m.loop;
+    }
+  }, 450);
+
+  player = { type: 'synth', master: master, comp: comp, timer: timer };
+  melodyPlaying = key;
+  updateMelodyUI();
+}
+
+function stopMelody(){
+  var p = player;
+  player = null;
+  melodyPlaying = null;
+
+  if(p && audioCtx){
+    try{
+      var ctx = audioCtx;
+      var t = ctx.currentTime;
+      if(p.type === 'synth'){
+        clearInterval(p.timer);
+        var g = p.master.gain;
+        g.cancelScheduledValues(t);
+        g.setValueAtTime(Math.max(g.value, 0.0001), t);
+        g.exponentialRampToValueAtTime(0.0001, t + 0.3);
+        setTimeout(function(){
+          try{ p.master.disconnect(); p.comp.disconnect(); }catch(e){}
+        }, 520);
+      } else if(p.type === 'custom'){
+        var g2 = p.gain.gain;
+        g2.cancelScheduledValues(t);
+        g2.setValueAtTime(Math.max(g2.value, 0.0001), t);
+        g2.exponentialRampToValueAtTime(0.0001, t + 0.3);
+        setTimeout(function(){
+          try{ p.source.stop(); p.gain.disconnect(); }catch(e){}
+        }, 420);
+      }
+    }catch(e){}
+  }
+  updateMelodyUI();
+}
+
+/* ---------- CUSTOM MELODY (IndexedDB) ---------- */
+var customDecoded = null;
+
+function idbOpen(){
+  return new Promise(function(resolve, reject){
+    var req = indexedDB.open('easyalarm_db', 1);
+    req.onupgradeneeded = function(){
+      var db = req.result;
+      if(!db.objectStoreNames.contains('kv')){
+        db.createObjectStore('kv');
+      }
+    };
+    req.onsuccess = function(){ resolve(req.result); };
+    req.onerror = function(){ reject(req.error); };
+  });
+}
+
+function idbSet(key, val){
+  return idbOpen().then(function(db){
+    return new Promise(function(resolve, reject){
+      var tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put(val, key);
+      tx.oncomplete = function(){ resolve(); };
+      tx.onerror = function(){ reject(tx.error); };
+    });
+  });
+}
+
+function idbGet(key){
+  return idbOpen().then(function(db){
+    return new Promise(function(resolve, reject){
+      var tx = db.transaction('kv', 'readonly');
+      var r = tx.objectStore('kv').get(key);
+      r.onsuccess = function(){ resolve(r.result); };
+      r.onerror = function(){ reject(r.error); };
+    });
+  });
+}
+
+function getCustomBuffer(){
+  if(customDecoded) return Promise.resolve(customDecoded);
+  return idbGet('customAudio').then(function(raw){
+    if(!raw) return null;
+    var ctx = getCtx();
+    return ctx.decodeAudioData(raw.slice(0)).then(function(buf){
+      customDecoded = buf;
+      return buf;
+    });
+  }).catch(function(){ return null; });
+}
+
+function playCustomBuffer(){
+  getCustomBuffer().then(function(buf){
+    if(!buf){
+      toast('Мелодия не загружена');
+      return;
+    }
+    var ctx = getCtx();
+    var src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.85, ctx.currentTime + 0.45);
+
+    src.connect(g);
+    g.connect(ctx.destination);
+    src.start();
+
+    player = { type: 'custom', source: src, gain: g };
+    melodyPlaying = 'custom';
+    updateMelodyUI();
+  });
+}
+
+/* ============================================================
+   5. UI RENDER — CLOCK
+   ============================================================ */
+function updateClockUI(now){
+  var t = pad(now.getHours()) + ':' + pad(now.getMinutes());
+  var el = $('#nowTime');
+  if(el) el.textContent = t;
+
+  var dayName = DAYS[now.getDay()];
+  dayName = dayName.charAt(0).toUpperCase() + dayName.slice(1);
+  var dEl = $('#nowDate');
+  if(dEl) dEl.textContent = dayName + ', ' + now.getDate() + ' ' + MONTHS[now.getMonth()];
+
+  var nEl = $('#nightClock');
+  if(nEl) nEl.textContent = t;
+}
+
+/* ============================================================
+   6. UI RENDER — ALARMS
+   ============================================================ */
+var TRASH_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>';
+
+function renderAlarms(){
+  var wrap = $('#alarmsList');
+  wrap.innerHTML = '';
+
+  state.alarms.forEach(function(a){
+    var card = document.createElement('div');
+    card.className = 'alarm card' + (a.on ? '' : ' off');
+
+    var timeBtn = document.createElement('button');
+    timeBtn.className = 'alarm-time';
+    timeBtn.type = 'button';
+    timeBtn.textContent = pad(a.h) + ':' + pad(a.m);
+    timeBtn.addEventListener('click', function(){
+      haptic('light');
+      openPicker(a);
+    });
+
+    var right = document.createElement('div');
+    right.className = 'alarm-right';
+
+    if(state.alarms.length > 1){
+      var del = document.createElement('button');
+      del.className = 'alarm-del';
+      del.type = 'button';
+      del.innerHTML = TRASH_SVG;
+      del.addEventListener('click', function(ev){
+        ev.stopPropagation();
+        var idx = state.alarms.indexOf(a);
+        if(idx > -1){
+          state.alarms.splice(idx, 1);
+          haptic('impact');
+          save();
+          renderAlarms();
+          updateNightInfo();
+        }
+      });
+      right.appendChild(del);
+    }
+
+    var sw = document.createElement('div');
+    sw.className = 'switch' + (a.on ? ' on' : '');
+    sw.addEventListener('click', function(){
+      a.on = !a.on;
+      haptic('impact');
+      save();
+      renderAlarms();
+      updateNightInfo();
+    });
+    right.appendChild(sw);
+
+    card.appendChild(timeBtn);
+    card.appendChild(right);
+    wrap.appendChild(card);
+  });
+}
+
+/* ============================================================
+   7. UI RENDER — MELODIES
+   ============================================================ */
+var PLAY_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+var STOP_ICON = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>';
+var CHECK_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+
+function updateMelodyUI(){
+  var btns = document.querySelectorAll('.play-btn[data-play]');
+  for(var i = 0; i < btns.length; i++){
+    var b = btns[i];
+    var on = (melodyPlaying === b.getAttribute('data-play'));
+    if(on){ b.classList.add('playing'); } else { b.classList.remove('playing'); }
+    b.innerHTML = on ? STOP_ICON : PLAY_ICON;
+  }
+}
+
+function togglePreview(key){
+  if(melodyPlaying === key){
+    stopMelody();
+  } else {
+    playMelody(key);
+    haptic('light');
+  }
+}
+
+function renderMelodies(){
+  var wrap = $('#melodyList');
+  wrap.innerHTML = '';
+
+  MELODY_ORDER.forEach(function(key){
+    var m = MELODIES[key];
+    var row = document.createElement('div');
+    row.className = 'row melody-row' + (state.melody === key ? ' selected' : '');
+
+    var btn = document.createElement('button');
+    btn.className = 'play-btn';
+    btn.type = 'button';
+    btn.setAttribute('data-play', key);
+    btn.innerHTML = (melodyPlaying === key) ? STOP_ICON : PLAY_ICON;
+    btn.addEventListener('click', function(ev){
+      ev.stopPropagation();
+      togglePreview(key);
+    });
+
+    var main = document.createElement('div');
+    main.className = 'row-main';
+    var t = document.createElement('div');
+    t.className = 'row-title';
+    t.textContent = m.title;
+    var s = document.createElement('div');
+    s.className = 'row-sub';
+    s.textContent = m.desc;
+    main.appendChild(t);
+    main.appendChild(s);
+
+    var chk = document.createElement('div');
+    chk.className = 'check';
+    chk.innerHTML = CHECK_ICON;
+
+    row.appendChild(btn);
+    row.appendChild(main);
+    row.appendChild(chk);
+
+    row.addEventListener('click', function(){
+      state.melody = key;
+      save();
+      haptic('select');
+      renderMelodies();
+    });
+
+    wrap.appendChild(row);
+  });
+
+  if(state.premium){
+    if(state.customName){
+      var cRow = document.createElement('div');
+      cRow.className = 'row melody-row' + (state.melody === 'custom' ? ' selected' : '');
+
+      var cBtn = document.createElement('button');
+      cBtn.className = 'play-btn';
+      cBtn.type = 'button';
+      cBtn.setAttribute('data-play', 'custom');
+      cBtn.innerHTML = (melodyPlaying === 'custom') ? STOP_ICON : PLAY_ICON;
+      cBtn.addEventListener('click', function(ev){
+        ev.stopPropagation();
+        togglePreview('custom');
+      });
+
+      var cMain = document.createElement('div');
+      cMain.className = 'row-main';
+      var ct = document.createElement('div');
+      ct.className = 'row-title';
+      ct.textContent = state.customName;
+      var cs = document.createElement('div');
+      cs.className = 'row-sub';
+      cs.textContent = 'Моя мелодия';
+      cMain.appendChild(ct);
+      cMain.appendChild(cs);
+
+      var cChk = document.createElement('div');
+      cChk.className = 'check';
+      cChk.innerHTML = CHECK_ICON;
+
+      cRow.appendChild(cBtn);
+      cRow.appendChild(cMain);
+      cRow.appendChild(cChk);
+
+      cRow.addEventListener('click', function(){
+        state.melody = 'custom';
+        save();
+        haptic('select');
+        renderMelodies();
+      });
+
+      wrap.appendChild(cRow);
+    }
+
+    var upRow = document.createElement('div');
+    upRow.className = 'row';
+    upRow.innerHTML =
+      '<div class="play-btn" style="background:transparent;color:#FF9F0A;">' +
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M12 4l-4 4M12 4l4 4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>' +
+      '</div>' +
+      '<div class="row-main">' +
+        '<div class="row-title">Загрузить свою мелодию</div>' +
+        '<div class="row-sub">Выбрать аудиофайл из «Файлов»</div>' +
+      '</div>';
+    upRow.addEventListener('click', function(){
+      haptic('light');
+      $('#customUploadInput').click();
+    });
+    wrap.appendChild(upRow);
+  }
+
+  updateMelodyUI();
+}
+
+/* ============================================================
+   8. UI RENDER — TASKS
+   ============================================================ */
+var TASKS = [
+  { key: 'memory', title: 'Игра на память', desc: 'Повторите последовательность огней' },
+  { key: 'math', title: 'Математика', desc: 'Решите 3 примера подряд' },
+  { key: 'photo', title: 'Фото-квест', desc: 'Сфотографируйте заготовленный предмет' }
+];
+
+function renderTasks(){
+  var wrap = $('#taskList');
+  wrap.innerHTML = '';
+
+  TASKS.forEach(function(t){
+    var row = document.createElement('div');
+    row.className = 'row' + (state.task === t.key ? ' selected' : '');
+
+    var radio = document.createElement('div');
+    radio.className = 'radio';
+
+    var main = document.createElement('div');
+    main.className = 'row-main';
+    var tt = document.createElement('div');
+    tt.className = 'row-title';
+    tt.textContent = t.title;
+    var ss = document.createElement('div');
+    ss.className = 'row-sub';
+    ss.textContent = t.desc;
+    main.appendChild(tt);
+    main.appendChild(ss);
+
+    row.appendChild(radio);
+    row.appendChild(main);
+
+    row.addEventListener('click', function(){
+      state.task = t.key;
+      save();
+      haptic('select');
+      renderTasks();
+    });
+
+    wrap.appendChild(row);
+  });
+
+  $('#photoSetup').style.display = (state.task === 'photo') ? 'flex' : 'none';
+  renderPhotoSetup();
+}
+
+function renderPhotoSetup(){
+  var thumb = $('#photoThumb');
+  var status = $('#photoStatus');
+  if(state.photoRef){
+    thumb.style.backgroundImage = 'url(' + state.photoRef + ')';
+    thumb.textContent = '';
+    status.textContent = 'Снимок сохранён — утром повторите его';
+  } else {
+    thumb.style.backgroundImage = 'none';
+    thumb.textContent = '📷';
+    status.textContent = 'Не задан';
+  }
+}
+
+/* ============================================================
+   9. UI RENDER — PREMIUM
+   ============================================================ */
+function updatePremiumUI(){
+  var sw = $('#premiumTestSwitch');
+  if(state.premium){ sw.classList.add('on'); } else { sw.classList.remove('on'); }
+  $('#premiumTestLabel').textContent = state.premium ? 'ВКЛ' : 'ВЫКЛ';
+
+  var ins = $('#insuranceSwitch');
+  if(state.insurance && state.premium){ ins.classList.add('on'); } else { ins.classList.remove('on'); }
+
+  if(!state.premium && state.melody === 'custom'){
+    state.melody = 'soft';
+    save();
+  }
+
+  renderMelodies();
+  renderTasks();
+}
+
+/* ============================================================
+   10. PICKER
+   ============================================================ */
+var colH = $('#colH');
+var colM = $('#colM');
+var pickerTarget = null;
+var ITEM_H = 44;
+
+function buildCol(el, count, fmtFn){
+  el.innerHTML = '';
+  for(var i = 0; i < count; i++){
+    var item = document.createElement('div');
+    item.className = 'picker-item';
+    item.textContent = fmtFn(i);
+    el.appendChild(item);
+  }
+}
+
+function updateColActive(el){
+  var idx = clamp(Math.round(el.scrollTop / ITEM_H), 0, el.children.length - 1);
+  for(var i = 0; i < el.children.length; i++){
+    if(i === idx){ el.children[i].classList.add('active'); }
+    else { el.children[i].classList.remove('active'); }
+  }
+}
+
+function attachColEvents(el){
+  var last = -1;
+  var raf = null;
+  el.addEventListener('scroll', function(){
+    if(raf) return;
+    raf = requestAnimationFrame(function(){
+      raf = null;
+      var idx = clamp(Math.round(el.scrollTop / ITEM_H), 0, el.children.length - 1);
+      if(idx !== last){
+        last = idx;
+        haptic('select');
+      }
+      updateColActive(el);
+    });
+  }, { passive: true });
+}
+
+buildCol(colH, 24, function(i){ return pad(i); });
+buildCol(colM, 60, function(i){ return pad(i); });
+attachColEvents(colH);
+attachColEvents(colM);
+
+function setPickerValue(el, idx){
+  el.scrollTop = idx * ITEM_H;
+  updateColActive(el);
+}
+
+function openPicker(alarm){
+  pickerTarget = alarm;
+  sheetOpen('pickerSheet');
+  setTimeout(function(){
+    setPickerValue(colH, alarm.h);
+    setPickerValue(colM, alarm.m);
+  }, 40);
+}
+
+$('#pickerDone').addEventListener('click', function(){
+  if(pickerTarget){
+    pickerTarget.h = clamp(Math.round(colH.scrollTop / ITEM_H), 0, 23);
+    pickerTarget.m = clamp(Math.round(colM.scrollTop / ITEM_H), 0, 59);
+    save();
+    renderAlarms();
+    updateNightInfo();
+  }
+  haptic('success');
+  sheetClose('pickerSheet');
+  pickerTarget = null;
+});
+
+/* ============================================================
+   11. SHEETS
+   ============================================================ */
+function sheetOpen(id){
+  var el = document.getElementById(id);
+  $('#backdrop').classList.add('show');
+  el.classList.add('show');
+}
+
+function sheetClose(id){
+  var el = document.getElementById(id);
+  el.classList.remove('show');
+  var any = document.querySelector('.sheet.show');
+  if(!any){ $('#backdrop').classList.remove('show'); }
+}
+
+$('#backdrop').addEventListener('click', function(){
+  var sheets = document.querySelectorAll('.sheet.show');
+  for(var i = 0; i < sheets.length; i++){ sheets[i].classList.remove('show'); }
+  $('#backdrop').classList.remove('show');
+});
+
+$('#premiumBtn').addEventListener('click', function(){
+  haptic('light');
+  sheetOpen('premiumSheet');
+});
+
+$('#premiumClose').addEventListener('click', function(){
+  haptic('light');
+  sheetClose('premiumSheet');
+});
+
+/* ============================================================
+   12. PHOTO HELPERS (SIGNATURE / COMPARISON)
+   ============================================================ */
+function loadImage(src){
+  return new Promise(function(resolve, reject){
+    var img = new Image();
+    img.onload = function(){ resolve(img); };
+    img.onerror = function(){ reject(new Error('image error')); };
+    img.src = src;
+  });
+}
+
+function fileToDataURL(file, maxSize){
+  return new Promise(function(resolve, reject){
+    var fr = new FileReader();
+    fr.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        var w = img.width, h = img.height;
+        var scale = Math.min(1, maxSize / Math.max(w, h));
+        var c = document.createElement('canvas');
+        c.width = Math.round(w * scale);
+        c.height = Math.round(h * scale);
+        var ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = function(){ reject(new Error('decode error')); };
+      img.src = fr.result;
+    };
+    fr.onerror = function(){ reject(new Error('read error')); };
+    fr.readAsDataURL(file);
+  });
+}
+
+function imageSignature(dataUrl){
+  return loadImage(dataUrl).then(function(img){
+    var S = 48;
+    var c = document.createElement('canvas');
+    c.width = S; c.height = S;
+    var ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, S, S);
+    var d = ctx.getImageData(0, 0, S, S).data;
+
+    var hist = new Float32Array(64);
+    var gray = new Float32Array(S * S);
+    var mean = 0;
+
+    for(var i = 0; i < S * S; i++){
+      var r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2];
+      var ri = r >> 6, gi = g >> 6, bi = b >> 6;
+      hist[(ri << 4) | (gi << 2) | bi]++;
+      var v = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      gray[i] = v;
+      mean += v;
+    }
+    mean /= (S * S);
+    for(var k = 0; k < 64; k++){ hist[k] /= (S * S); }
+
+    return { hist: hist, gray: gray, mean: mean };
+  });
+}
+
+function compareSignatures(a, b){
+  var hi = 0;
+  for(var i = 0; i < 64; i++){
+    hi += Math.min(a.hist[i], b.hist[i]);
+  }
+  var num = 0, da = 0, db = 0;
+  for(var j = 0; j < a.gray.length; j++){
+    var x = a.gray[j] - a.mean;
+    var y = b.gray[j] - b.mean;
+    num += x * y;
+    da += x * x;
+    db += y * y;
+  }
+  var corr = (da > 0 && db > 0) ? num / Math.sqrt(da * db) : 0;
+  var struct = (corr + 1) / 2;
+  return hi * 0.45 + struct * 0.55;
+}
+
+/* ============================================================
+   13. TASK OVERLAYS
+   ============================================================ */
+var taskSession = null;
+
+function setCloseButtons(test){
+  var btns = document.querySelectorAll('.fs-close');
+  for(var i = 0; i < btns.length; i++){
+    btns[i].style.display = test ? 'flex' : 'none';
+  }
+}
+
+function closeAllTasks(){
+  document.querySelectorAll('.fullscreen').forEach(function(el){
+    if(el.id !== 'morningScreen') el.classList.remove('show');
+  });
+}
+
+document.querySelectorAll('.fs-close').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    haptic('light');
+    closeAllTasks();
+    stopMelody();
+    var cb = taskSession && taskSession.onDone;
+    taskSession = null;
+    if(cb) cb(true);
+  });
+});
+
+function startTask(type, opts){
+  opts = opts || {};
+  if(type === 'photo' && !state.photoRef){ type = 'math'; }
+
+  taskSession = {
+    type: type,
+    test: !!opts.test,
+    onDone: opts.onDone || null
+  };
+
+  setCloseButtons(!!opts.test);
+  closeAllTasks();
+
+  if(type === 'memory'){ openMemory(); }
+  else if(type === 'math'){ openMath(); }
+  else { openPhoto(); }
+}
+
+/* ---------- MEMORY ---------- */
+function openMemory(){
+  var overlay = $('#taskMemory');
+  overlay.classList.add('show');
+
+  var grid = $('#memGrid');
+  var cells = Array.prototype.slice.call(grid.children);
+  var status = $('#memStatus');
+  var startBtn = $('#memStart');
+
+  cells.forEach(function(c){ c.className = 'mem-cell'; });
+  status.textContent = 'Нажмите, когда будете готовы';
+  startBtn.style.display = 'block';
+
+  var seq = [];
+  var input = [];
+  var accepting = false;
+  var finished = false;
+
+  function flash(i, ms){
+    var d = ms || 380;
+    cells[i].classList.add('flash');
+    setTimeout(function(){ cells[i].classList.remove('flash'); }, d);
+  }
+
+  function newSeq(){
+    seq = [];
+    for(var i = 0; i < 4; i++){
+      seq.push(Math.floor(Math.random() * 9));
+    }
+  }
+
+  function showSeq(){
+    accepting = false;
+    status.textContent = 'Запоминайте последовательность…';
+    return sleep(650).then(function(){
+      var p = Promise.resolve();
+      seq.forEach(function(idx){
+        p = p.then(function(){
+          flash(idx, 380);
+          haptic('light');
+          return sleep(620);
+        });
+      });
+      return p;
+    }).then(function(){
+      status.textContent = 'Повторите последовательность';
+      accepting = true;
+    });
+  }
+
+  function finish(){
+    if(finished) return;
+    finished = true;
+    accepting = false;
+    status.textContent = 'Отлично!';
+    haptic('success');
+    setTimeout(function(){
+      overlay.classList.remove('show');
+      var cb = taskSession && taskSession.onDone;
+      taskSession = null;
+      if(cb) cb(false);
+    }, 720);
+  }
+
+  startBtn.onclick = function(){
+    if(finished) return;
+    haptic('impact');
+    startBtn.style.display = 'none';
+    input = [];
+    newSeq();
+    showSeq();
+  };
+
+  cells.forEach(function(cell, i){
+    cell.onclick = function(){
+      if(!accepting || finished) return;
+      flash(i, 200);
+      haptic('light');
+      input.push(i);
+      var k = input.length - 1;
+
+      if(seq[k] !== i){
+        accepting = false;
+        status.textContent = 'Ошибка. Смотрите ещё раз';
+        haptic('error');
+        input = [];
+        setTimeout(function(){
+          if(finished) return;
+          newSeq();
+          showSeq();
+        }, 900);
+        return;
+      }
+
+      if(input.length === seq.length){
+        finish();
+      }
+    };
+  });
+}
+
+/* ---------- MATH ---------- */
+function openMath(){
+  var overlay = $('#taskMath');
+  overlay.classList.add('show');
+
+  var qEl = $('#mathQuestion');
+  var aEl = $('#mathAnswer');
+  var pEl = $('#mathProgress');
+  var padEl = $('#keypad');
+
+  var step = 0;
+  var entry = '';
+  var answer = 0;
+  var locked = false;
+
+  function newProblem(){
+    var type = Math.floor(Math.random() * 3);
+    var a, b, q;
+    if(type === 0){
+      a = rnd(11, 79); b = rnd(11, 59);
+      q = a + ' + ' + b;
+      answer = a + b;
+    } else if(type === 1){
+      a = rnd(35, 99); b = rnd(10, 29);
+      q = a + ' − ' + b;
+      answer = a - b;
+    } else {
+      a = rnd(2, 9); b = rnd(2, 9);
+      q = a + ' × ' + b;
+      answer = a * b;
+    }
+    qEl.textContent = q;
+    entry = '';
+    aEl.textContent = '—';
+    pEl.textContent = 'Пример ' + (step + 1) + ' из 3';
+  }
+
+  function finishMath(){
+    locked = true;
+    haptic('success');
+    qEl.textContent = 'Готово!';
+    aEl.textContent = '';
+    pEl.textContent = 'Все примеры решены';
+    setTimeout(function(){
+      overlay.classList.remove('show');
+      var cb = taskSession && taskSession.onDone;
+      taskSession = null;
+      if(cb) cb(false);
+    }, 800);
+  }
+
+  function check(){
+    if(locked || !entry) return;
+    if(parseInt(entry, 10) === answer){
+      haptic('success');
+      step++;
+      if(step >= 3){
+        finishMath();
+      } else {
+        newProblem();
+      }
+    } else {
+      haptic('error');
+      aEl.classList.add('shake');
+      entry = '';
+      aEl.textContent = '—';
+      setTimeout(function(){ aEl.classList.remove('shake'); }, 420);
+    }
+  }
+
+  function press(v){
+    if(locked) return;
+    if(v === 'del'){
+      entry = entry.slice(0, -1);
+    } else if(v === 'ok'){
+      check();
+      return;
+    } else {
+      if(entry.length < 4) entry += v;
+    }
+    aEl.textContent = entry || '—';
+  }
+
+  padEl.innerHTML = '';
+  var keys = ['1','2','3','4','5','6','7','8','9','del','0','ok'];
+  keys.forEach(function(k){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'key' + (k === 'ok' ? ' key-ok' : '');
+    b.textContent = (k === 'del') ? '⌫' : (k === 'ok') ? '✓' : k;
+    b.addEventListener('click', function(){
+      haptic('light');
+      press(k);
+    });
+    padEl.appendChild(b);
+  });
+
+  step = 0;
+  locked = false;
+  newProblem();
+}
+
+/* ---------- PHOTO ---------- */
+function openPhoto(){
+  var overlay = $('#taskPhoto');
+  overlay.classList.add('show');
+
+  var preview = $('#photoPreview');
+  var resultEl = $('#photoResult');
+  var shot = $('#photoShot');
+  var input = $('#questPhotoInput');
+
+  preview.innerHTML = 'Снимок появится здесь';
+  resultEl.textContent = '';
+  shot.style.display = 'block';
+  shot.textContent = 'Сделать фото';
+  input.value = '';
+
+  shot.onclick = function(){
+    haptic('light');
+    input.click();
+  };
+
+  input.onchange = function(){
+    var f = input.files && input.files[0];
+    if(!f) return;
+
+    resultEl.textContent = 'Сравниваем изображения…';
+    shot.style.display = 'none';
+
+    fileToDataURL(f, 640).then(function(dataUrl){
+      preview.innerHTML = '<img src="' + dataUrl + '" alt="Фото">';
+      return Promise.all([imageSignature(state.photoRef), imageSignature(dataUrl)]).then(function(sigs){
+        var score = compareSignatures(sigs[0], sigs[1]);
+        var pct = Math.round(score * 100);
+
+        if(score >= 0.62){
+          resultEl.textContent = 'Совпадение ' + pct + '% — предмет узнан!';
+          haptic('success');
+          setTimeout(function(){
+            overlay.classList.remove('show');
+            var cb = taskSession && taskSession.onDone;
+            taskSession = null;
+            if(cb) cb(false);
+          }, 1200);
+        } else {
+          resultEl.textContent = 'Совпадение ' + pct + '% — попробуйте ещё раз';
+          haptic('error');
+          shot.style.display = 'block';
+          shot.textContent = 'Сфотографировать снова';
+        }
+      });
+    }).catch(function(){
+      resultEl.textContent = 'Не удалось обработать фото';
+      shot.style.display = 'block';
+    });
+  };
+}
+
+/* ============================================================
+   14. MORNING SCREEN
+   ============================================================ */
+var WISHES = [
+  'Пусть этот день принесёт что-то хорошее. Начните с глубокого вдоха.',
+  'Вы уже сделали главное — встали. Остальное обязательно получится.',
+  'Сегодня отличный день, чтобы сделать один маленький шаг вперёд.',
+  'Утро принадлежит вам. Выпейте воды, улыбнитесь и идите.',
+  'Каждый новый день — чистая страница. Напишите её красиво.',
+  'Сегодня вы будете чуть сильнее, чем вчера. Это уже немало.'
+];
+
+function showMorning(){
+  var w = WISHES[Math.floor(Math.random() * WISHES.length)];
+  $('#morningWish').textContent = w;
+  $('#morningScreen').classList.add('show');
+  haptic('success');
+}
+
+$('#morningClose').addEventListener('click', function(){
+  haptic('light');
+  $('#morningScreen').classList.remove('show');
+  if(state.night){ exitNight(); }
+});
+
+/* ============================================================
+   15. NIGHT MODE
+   ============================================================ */
+var wakeLock = null;
+var silentAudio = null;
+
+function requestWakeLock(){
+  if(!('wakeLock' in navigator)) return;
+  try{
+    navigator.wakeLock.request('screen').then(function(lock){
+      wakeLock = lock;
+      lock.addEventListener('release', function(){ wakeLock = null; });
+    }).catch(function(){});
+  }catch(e){}
+}
+
+function releaseWakeLock(){
+  if(wakeLock){
+    try{ wakeLock.release(); }catch(e){}
+    wakeLock = null;
+  }
+}
+
+function buildSilentWav(){
+  var sampleRate = 8000;
+  var seconds = 1;
+  var n = sampleRate * seconds;
+  var buf = new ArrayBuffer(44 + n * 2);
+  var view = new DataView(buf);
+
+  function writeStr(offset, str){
+    for(var i = 0; i < str.length; i++){
+      view.setUint8(offset + i, str.charCodeAt(i));
+    }
+  }
+
+  writeStr(0, 'RIFF');
+  view.setUint32(4, 36 + n * 2, true);
+  writeStr(8, 'WAVE');
+  writeStr(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, 'data');
+  view.setUint32(40, n * 2, true);
+
+  for(var i = 0; i < n; i++){
+    var v = (Math.random() * 2 - 1) * 2;
+    view.setInt16(44 + i * 2, v, true);
+  }
+
+  return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+}
+
+function startSilence(){
+  if(silentAudio) return;
+  try{
+    silentAudio = new Audio(buildSilentWav());
+    silentAudio.loop = true;
+    silentAudio.volume = 0.01;
+    silentAudio.setAttribute('playsinline', '');
+    var p = silentAudio.play();
+    if(p && p.catch) p.catch(function(){});
+  }catch(e){}
+}
+
+function stopSilence(){
+  if(silentAudio){
+    try{ silentAudio.pause(); }catch(e){}
+    silentAudio = null;
+  }
+}
+
+function nextAlarm(){
+  var now = new Date();
+  var best = null;
+  state.alarms.forEach(function(a){
+    if(!a.on) return;
+    var d = new Date(now.getTime());
+    d.setHours(a.h, a.m, 0, 0);
+    if(d.getTime() <= now.getTime()){ d.setDate(d.getDate() + 1); }
+    if(!best || d.getTime() < best.date.getTime()){
+      best = { date: d, alarm: a };
+    }
+  });
+  return best;
+}
+
+function updateNightInfo(){
+  var el = $('#nightAlarm');
+  if(!el) return;
+  var n = nextAlarm();
+  if(n){
+    el.textContent = 'Будильник — ' + pad(n.alarm.h) + ':' + pad(n.alarm.m);
+  } else {
+    el.textContent = 'Нет активных будильников';
+  }
+}
+
+function enterNight(){
+  state.night = true;
+  updateNightInfo();
+  $('#nightOverlay').classList.add('show');
+  requestWakeLock();
+  startSilence();
+  haptic('impact');
+}
+
+function exitNight(){
+  state.night = false;
+  $('#nightOverlay').classList.remove('show');
+  releaseWakeLock();
+  stopSilence();
+  haptic('light');
+}
+
+$('#nightBtn').addEventListener('click', function(){
+  enterNight();
+});
+
+$('#nightExit').addEventListener('click', function(){
+  exitNight();
+});
+
+document.addEventListener('visibilitychange', function(){
+  if(document.visibilityState === 'visible' && state.night){
+    requestWakeLock();
+  }
+});
+
+/* ============================================================
+   16. ALARM ENGINE
+   ============================================================ */
+var lastMinuteKey = '';
+
+function fireAlarm(alarm){
+  if(state.firing) return;
+  state.firing = true;
+
+  var key = state.melody;
+  if(key === 'custom'){
+    getCustomBuffer().then(function(buf){
+      if(buf){ playMelody('custom'); }
+      else { playMelody('soft'); }
+    });
+  } else {
+    playMelody(key);
+  }
+
+  startTask(state.task, {
+    test: false,
+    onDone: function(){
+      stopMelody();
+      state.firing = false;
+      showMorning();
+    }
+  });
+
+  if(navigator.vibrate){
+    try{ navigator.vibrate([400, 200, 400, 200, 400]); }catch(e){}
+  }
+}
+
+function checkAlarms(now){
+  if(state.firing) return;
+  var h = now.getHours();
+  var m = now.getMinutes();
+  for(var i = 0; i < state.alarms.length; i++){
+    var a = state.alarms[i];
+    if(a.on && a.h === h && a.m === m){
+      fireAlarm(a);
+      return;
+    }
+  }
+}
+
+function tick(){
+  var now = new Date();
+  updateClockUI(now);
+
+  var key = now.getHours() + ':' + now.getMinutes();
+  if(key !== lastMinuteKey){
+    lastMinuteKey = key;
+    checkAlarms(now);
+    updateNightInfo();
+  }
+}
+
+/* ============================================================
+   17. EVENT WIRING
+   ============================================================ */
+$('#addAlarmBtn').addEventListener('click', function(){
+  haptic('light');
+  if(!state.premium){
+    sheetOpen('premiumSheet');
+    return;
+  }
+  if(state.alarms.length >= 5){
+    toast('Максимум 5 будильников');
+    return;
+  }
+  var h = Math.min(23, 6 + state.alarms.length);
+  state.alarms.push({ id: Date.now(), h: h, m: 0, on: true });
+  save();
+  renderAlarms();
+  updateNightInfo();
+  haptic('success');
+});
+
+$('#insuranceSwitch').addEventListener('click', function(){
+  if(!state.premium){
+    haptic('error');
+    sheetOpen('premiumSheet');
+    return;
+  }
+  state.insurance = !state.insurance;
+  save();
+  haptic('impact');
+  updatePremiumUI();
+});
+
+$('#premiumTestSwitch').addEventListener('click', function(){
+  state.premium = !state.premium;
+  if(!state.premium){ state.insurance = false; }
+  save();
+  haptic('impact');
+  updatePremiumUI();
+});
+
+$('#testTaskBtn').addEventListener('click', function(){
+  haptic('light');
+  if(state.task === 'photo' && !state.photoRef){
+    toast('Сначала сделайте фото предмета');
+    return;
+  }
+  startTask(state.task, {
+    test: true,
+    onDone: function(skipped){
+      if(!skipped) toast('Задание выполнено ✓');
+    }
+  });
+});
+
+$('#photoPick').addEventListener('click', function(){
+  haptic('light');
+  $('#refPhotoInput').click();
+});
+
+$('#refPhotoInput').addEventListener('change', function(e){
+  var f = e.target.files && e.target.files[0];
+  if(!f) return;
+  fileToDataURL(f, 700).then(function(dataUrl){
+    state.photoRef = dataUrl;
+    return idbSet('photoRef', dataUrl);
+  }).then(function(){
+    renderPhotoSetup();
+    haptic('success');
+    toast('Предмет сохранён');
+  }).catch(function(){
+    toast('Не удалось сохранить фото');
+  });
+});
+
+$('#customUploadInput').addEventListener('change', function(e){
+  var f = e.target.files && e.target.files[0];
+  if(!f) return;
+  if(f.arrayBuffer){
+    f.arrayBuffer().then(function(ab){
+      return idbSet('customAudio', ab).then(function(){
+        customDecoded = null;
+        state.customName = f.name.replace(/\.[^.]+$/, '');
+        state.melody = 'custom';
+        save();
+        renderMelodies();
+        haptic('success');
+        toast('Мелодия загружена');
+      });
+    }).catch(function(){
+      toast('Не удалось загрузить мелодию');
+    });
+  }
+});
+
+/* ============================================================
+   18. BOOT
+   ============================================================ */
+function boot(){
+  renderAlarms();
+  renderTasks();
+  updatePremiumUI();
+  updateNightInfo();
+  updateClockUI(new Date());
+  lastMinuteKey = new Date().getHours() + ':' + new Date().getMinutes();
+  setInterval(tick, 1000);
+
+  idbGet('photoRef').then(function(v){
+    if(v){
+      state.photoRef = v;
+      renderPhotoSetup();
+    }
+  }).catch(function(){});
+
+  setTimeout(function(){
+    setPickerValue(colH, 6);
+    setPickerValue(colM, 0);
+  }, 200);
+}
+
+boot();
+</script>
 </body>
-</html> 
+</html>
