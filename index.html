@@ -73,35 +73,67 @@
     flex-direction:column;
     align-items:center;
     gap:5px;
-    min-width:270px;
+    min-width:272px;
     max-width:100%;
-    padding:14px 26px 15px;
+    padding:15px 28px 16px;
     border:none;
     border-radius:20px;
-    background:linear-gradient(135deg,#C5A028 0%, #F3E5AB 34%, #EBD794 50%, #D4AF37 70%, #B8912A 100%);
+    background:linear-gradient(135deg,#B45309 0%, #F59E0B 24%, #FFD700 50%, #F59E0B 76%, #B45309 100%);
     color:#2A1E06;
     font-family:inherit;
-    box-shadow:0 10px 34px rgba(212,175,55,.20), inset 0 1px 0 rgba(255,255,255,.6), inset 0 -1px 0 rgba(0,0,0,.12);
+    box-shadow:
+      0 0 0 1px rgba(255,215,0,.30),
+      0 12px 40px rgba(245,158,11,.32),
+      0 0 58px rgba(255,215,0,.18),
+      inset 0 1px 0 rgba(255,255,255,.58),
+      inset 0 -1px 0 rgba(0,0,0,.18);
     cursor:pointer;
-    transition:transform .18s ease, box-shadow .18s ease;
+    transition:transform .18s ease;
+    animation:premiumGlow 3.8s ease-in-out infinite;
   }
-  .premium-btn:active{ transform:scale(.975); box-shadow:0 6px 20px rgba(212,175,55,.18), inset 0 1px 0 rgba(255,255,255,.5); }
+  @keyframes premiumGlow{
+    0%,100%{
+      box-shadow:
+        0 0 0 1px rgba(255,215,0,.28),
+        0 12px 38px rgba(245,158,11,.28),
+        0 0 46px rgba(255,215,0,.14),
+        inset 0 1px 0 rgba(255,255,255,.55),
+        inset 0 -1px 0 rgba(0,0,0,.18);
+    }
+    50%{
+      box-shadow:
+        0 0 0 1px rgba(255,215,0,.48),
+        0 16px 50px rgba(245,158,11,.44),
+        0 0 84px rgba(255,215,0,.30),
+        inset 0 1px 0 rgba(255,255,255,.70),
+        inset 0 -1px 0 rgba(0,0,0,.18);
+    }
+  }
+  .premium-btn:active{
+    transform:scale(.972);
+    animation:none;
+    box-shadow:
+      0 0 0 1px rgba(255,215,0,.45),
+      0 6px 22px rgba(245,158,11,.28),
+      0 0 40px rgba(255,215,0,.20),
+      inset 0 1px 0 rgba(255,255,255,.55);
+  }
   .premium-btn .shine{
     position:absolute;
     top:-60%;
     left:0;
-    width:72px;
+    width:64px;
     height:220%;
-    background:linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.9) 50%, rgba(255,255,255,0) 100%);
-    filter:blur(4px);
+    background:linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.92) 50%, rgba(255,255,255,0) 100%);
+    filter:blur(3px);
     pointer-events:none;
-    animation:shimmer 7s ease-in-out infinite;
+    animation:shimmer 4.4s ease-in-out infinite;
   }
   @keyframes shimmer{
-    0%   { transform:translateX(-140px) skewX(-18deg); opacity:0; }
-    6%   { opacity:.85; }
-    26%  { transform:translateX(440px) skewX(-18deg); opacity:0; }
-    100% { transform:translateX(440px) skewX(-18deg); opacity:0; }
+    0%   { transform:translateX(-170px) skewX(-18deg); opacity:0; }
+    8%   { opacity:1; }
+    36%  { transform:translateX(470px) skewX(-18deg); opacity:0; }
+    100% { transform:translateX(470px) skewX(-18deg); opacity:0; }
   }
   .premium-title{
     display:flex;
@@ -112,12 +144,13 @@
     letter-spacing:3px;
     position:relative;
     z-index:1;
+    text-shadow:0 1px 0 rgba(255,255,255,.45);
   }
   .premium-sub{
     font-size:11.5px;
     font-weight:500;
     letter-spacing:.1px;
-    opacity:.72;
+    opacity:.70;
     position:relative;
     z-index:1;
     text-align:center;
@@ -159,13 +192,16 @@
 
   /* ---------- ALARMS ---------- */
   .alarm{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    padding:15px 16px 15px 20px;
+    padding:14px 16px 12px 20px;
     margin-bottom:10px;
     border-radius:18px;
     background:var(--card);
+  }
+  .alarm-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
   }
   .alarm-time{
     background:none;
@@ -173,7 +209,7 @@
     padding:0;
     color:#fff;
     font-family:inherit;
-    font-size:42px;
+    font-size:41px;
     font-weight:200;
     letter-spacing:-1.8px;
     line-height:1;
@@ -182,9 +218,43 @@
     transition:color .25s ease, opacity .25s ease;
   }
   .alarm.off .alarm-time{ color:#5A5A5E; }
-  .alarm-right{ display:flex; align-items:center; gap:14px; }
+  .alarm-right{ display:flex; align-items:center; gap:10px; flex:none; }
+  .test-btn{
+    padding:8px 12px;
+    border:none;
+    border-radius:12px;
+    background:#2C2C2E;
+    color:var(--accent);
+    font-family:inherit;
+    font-size:12.5px;
+    font-weight:600;
+    letter-spacing:-0.1px;
+    cursor:pointer;
+    transition:background .18s, transform .15s;
+    white-space:nowrap;
+  }
+  .test-btn:active{ background:#3A3A3C; transform:scale(.95); }
+  .alarm-bottom{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-top:7px;
+  }
+  .alarm-sub{
+    font-size:12.5px;
+    font-weight:400;
+    color:var(--text2);
+    letter-spacing:-0.1px;
+    line-height:1.3;
+    min-width:0;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
   .alarm-del{
     width:26px;height:26px;
+    flex:none;
     display:flex;align-items:center;justify-content:center;
     background:none;border:none;padding:0;
     color:#5A5A5E;
@@ -238,7 +308,7 @@
   .switch.small::after{ width:22px; height:22px; }
   .switch.small.on::after{ transform:translateX(18px); }
 
-  /* ---------- ROWS (insurance / photo setup) ---------- */
+  /* ---------- ROWS ---------- */
   .row{
     position:relative;
     display:flex;
@@ -249,14 +319,6 @@
     transition:background .18s;
   }
   .row:active{ background:#232325; }
-  .row + .row::before{
-    content:"";
-    position:absolute;
-    top:0; left:62px; right:0;
-    height:.5px;
-    background:var(--sep);
-  }
-  .row.no-sep::before{ display:none; }
   .row-main{ flex:1; min-width:0; }
   .row-title{
     font-size:16px;
@@ -396,7 +458,6 @@
     letter-spacing:-0.05px;
   }
 
-  /* light sweep layer */
   .shine-layer{
     position:absolute;
     top:-80%;
@@ -422,7 +483,6 @@
     100% { transform:translateX(420%) skewX(-20deg); opacity:0; }
   }
 
-  /* selected state: warm amber frame + inner sheen */
   .pick-card.selected{
     border-color:rgba(255,159,10,.75);
     background:#17140F;
@@ -586,11 +646,13 @@
     -webkit-overflow-scrolling:touch;
   }
   .sheet.show{ transform:translateY(0); }
+  .sheet.sheet-tall{ max-height:94vh; }
   .sheet-handle{
     width:36px;height:5px;
     border-radius:3px;
     background:#3A3A3C;
     margin:0 auto 14px;
+    flex:none;
   }
   .sheet-title{
     font-size:19px;
@@ -634,11 +696,11 @@
     font-size:22px;
     font-weight:700;
     letter-spacing:3px;
-    background:linear-gradient(135deg,#F3E5AB,#D4AF37);
+    background:linear-gradient(135deg,#FFD700,#F59E0B 55%,#B45309);
     -webkit-background-clip:text;
     background-clip:text;
     -webkit-text-fill-color:transparent;
-    color:#D4AF37;
+    color:#FFD700;
   }
   .premium-hero p{
     margin:0;
@@ -692,14 +754,14 @@
     display:flex;
     justify-content:center;
     align-items:center;
-    height:220px;
+    height:210px;
     width:100%;
     max-width:280px;
   }
   .picker-highlight{
     position:absolute;
     left:6px; right:6px;
-    top:88px;
+    top:83px;
     height:44px;
     border-radius:12px;
     background:#2C2C2E;
@@ -711,7 +773,7 @@
     content:"";
     position:absolute;
     left:0; right:0;
-    height:70px;
+    height:68px;
     pointer-events:none;
     z-index:2;
   }
@@ -727,7 +789,7 @@
     position:relative;
     z-index:1;
     width:88px;
-    height:220px;
+    height:210px;
     overflow-y:scroll;
     scroll-snap-type:y mandatory;
     -webkit-overflow-scrolling:touch;
@@ -739,7 +801,7 @@
   .picker-col::after{
     content:"";
     display:block;
-    height:88px;
+    height:83px;
   }
   .picker-item{
     height:44px;
@@ -974,11 +1036,11 @@
   }
   #morningClose{ max-width:300px; margin-top:34px; }
 
-  /* ---------- NIGHT ---------- */
+  /* ---------- NIGHT (ULTRA DARK) ---------- */
   .night{
     position:fixed;
     inset:0;
-    background:#000;
+    background:#000000;
     z-index:150;
     display:flex;
     flex-direction:column;
@@ -991,40 +1053,29 @@
   }
   .night.show{ opacity:1; pointer-events:auto; }
   .night-clock{
-    font-size:74px;
+    font-size:76px;
     font-weight:200;
-    letter-spacing:-3px;
+    letter-spacing:-3.2px;
     line-height:1;
-    color:rgba(255,255,255,.20);
+    color:#2C2C2E;
     font-variant-numeric:tabular-nums;
-    transition:color .5s;
-  }
-  .night-alarm{
-    margin-top:16px;
-    font-size:14px;
-    letter-spacing:.2px;
-    color:rgba(255,255,255,.28);
-  }
-  .night-hint{
-    margin-top:34px;
-    font-size:12px;
-    letter-spacing:.1px;
-    color:rgba(255,255,255,.14);
     text-align:center;
   }
   .night-exit{
-    margin-top:44px;
-    padding:12px 26px;
-    border:none;
-    background:none;
-    color:rgba(255,255,255,.17);
+    margin-top:22px;
+    padding:11px 30px;
+    border:1px solid #1C1C1E;
+    border-radius:14px;
+    background:transparent;
+    color:#3A3A3C;
     font-family:inherit;
     font-size:14px;
+    font-weight:400;
     letter-spacing:-0.1px;
     cursor:pointer;
-    transition:color .3s;
+    transition:color .4s ease, border-color .4s ease;
   }
-  .night-exit:active{ color:rgba(255,255,255,.45); }
+  .night-exit:active{ color:#4A4A4E; border-color:#2C2C2E; }
 
   /* ---------- TOAST ---------- */
   #toast{
@@ -1086,25 +1137,6 @@
   </section>
 
   <section class="section">
-    <div class="section-head">Мелодия пробуждения</div>
-    <div class="grid-cards" id="melodyList"></div>
-  </section>
-
-  <section class="section">
-    <div class="section-head">Задание для отключения</div>
-    <div class="grid-cards" id="taskList"></div>
-    <div class="photo-setup" id="photoSetup">
-      <div class="photo-thumb" id="photoThumb">📷</div>
-      <div class="row-main">
-        <div class="row-title">Предмет для фото-квеста</div>
-        <div class="row-sub" id="photoStatus">Не задан</div>
-      </div>
-      <button class="small-btn" id="photoPick">Фото</button>
-    </div>
-    <button class="ghost-btn" id="testTaskBtn">Проверить задание</button>
-  </section>
-
-  <section class="section">
     <div class="card insurance">
       <div class="row-main">
         <div class="insurance-title">Страховка от бота</div>
@@ -1139,17 +1171,18 @@
     <li>До 5 будильников одновременно</li>
     <li>Своя мелодия из «Файлов» телефона</li>
     <li>Страховка от бота в Telegram</li>
-    <li>Фото-квест и все задания</li>
+    <li>Индивидуальные мелодия и задание для каждого будильника</li>
     <li>Приоритетная поддержка</li>
   </ul>
   <button class="primary-btn" id="premiumClose">Понятно</button>
 </div>
 
-<!-- PICKER SHEET -->
-<div class="sheet" id="pickerSheet">
+<!-- ALARM EDITOR SHEET -->
+<div class="sheet sheet-tall" id="editSheet">
   <div class="sheet-handle"></div>
-  <div class="sheet-title">Время будильника</div>
-  <div class="sheet-sub">Прокрутите колёса, чтобы выбрать часы и минуты</div>
+  <div class="sheet-title" id="editTitle">Новый будильник</div>
+  <div class="sheet-sub">Прокрутите колёса, чтобы выбрать время</div>
+
   <div class="picker-wrap">
     <div class="picker">
       <div class="picker-highlight"></div>
@@ -1158,7 +1191,23 @@
       <div class="picker-col" id="colM"></div>
     </div>
   </div>
-  <button class="primary-btn" id="pickerDone">Готово</button>
+
+  <div class="section-head" style="margin-top:20px">Мелодия</div>
+  <div class="grid-cards" id="editMelodyList"></div>
+
+  <div class="section-head" style="margin-top:22px">Задание</div>
+  <div class="grid-cards" id="editTaskList"></div>
+
+  <div class="photo-setup" id="editPhotoSetup">
+    <div class="photo-thumb" id="editPhotoThumb">📷</div>
+    <div class="row-main">
+      <div class="row-title">Предмет для фото-квеста</div>
+      <div class="row-sub" id="editPhotoStatus">Не задан</div>
+    </div>
+    <button class="small-btn" id="editPhotoPick">Фото</button>
+  </div>
+
+  <button class="primary-btn" id="editSave">Сохранить и включить будильник</button>
 </div>
 
 <!-- MEMORY TASK -->
@@ -1226,8 +1275,6 @@
 <!-- NIGHT -->
 <div class="night" id="nightOverlay">
   <div class="night-clock" id="nightClock">--:--</div>
-  <div class="night-alarm" id="nightAlarm">Будильник — 06:00</div>
-  <div class="night-hint">Не блокируйте экран и не выключайте звук</div>
   <button class="night-exit" id="nightExit">Выйти</button>
 </div>
 
@@ -1308,25 +1355,40 @@ var store = {
 
 var state = {
   premium: store.get('premium', false),
-  alarms: store.get('alarms', [{ id: 1, h: 6, m: 0, on: true }]),
-  melody: store.get('melody', 'soft'),
-  task: store.get('task', 'memory'),
+  alarms: store.get('alarms', null),
   insurance: store.get('insurance', false),
   customName: store.get('customName', ''),
-  photoRef: null,
   firing: false,
   night: false
 };
 
 if(!Array.isArray(state.alarms) || state.alarms.length === 0){
-  state.alarms = [{ id: 1, h: 6, m: 0, on: true }];
+  state.alarms = [{
+    id: 1,
+    h: 6,
+    m: 0,
+    on: true,
+    melody: 'soft',
+    task: 'memory',
+    photoRef: null
+  }];
 }
+
+/* migration for older saved alarms */
+state.alarms.forEach(function(a, i){
+  if(!a || typeof a !== 'object'){ a = {}; state.alarms[i] = a; }
+  if(typeof a.h !== 'number') a.h = 6;
+  if(typeof a.m !== 'number') a.m = 0;
+  if(typeof a.on !== 'boolean') a.on = true;
+  if(!a.id) a.id = Date.now() + i;
+  if(!a.melody || !MELODIES[a.melody]) a.melody = 'soft';
+  if(!a.task || !isValidTask(a.task)) a.task = 'memory';
+  if(typeof a.photoRef === 'undefined') a.photoRef = null;
+});
 
 function save(){
   store.set('premium', state.premium);
   store.set('alarms', state.alarms);
-  store.set('melody', state.melody);
-  store.set('task', state.task);
   store.set('insurance', state.insurance);
   store.set('customName', state.customName);
 }
@@ -1634,71 +1696,35 @@ function updateClockUI(now){
 }
 
 /* ============================================================
-   6. UI RENDER — ALARMS
+   6. TASKS / MELODIES META
    ============================================================ */
-var TRASH_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>';
+var TASKS = [
+  { key: 'memory', title: 'Игра на память', desc: 'Повторите огни' },
+  { key: 'math', title: 'Математика', desc: '3 примера подряд' },
+  { key: 'photo', title: 'Фото-квест', desc: 'Сфотографируйте предмет' }
+];
 
-function renderAlarms(){
-  var wrap = $('#alarmsList');
-  wrap.innerHTML = '';
-
-  state.alarms.forEach(function(a){
-    var card = document.createElement('div');
-    card.className = 'alarm card' + (a.on ? '' : ' off');
-
-    var timeBtn = document.createElement('button');
-    timeBtn.className = 'alarm-time';
-    timeBtn.type = 'button';
-    timeBtn.textContent = pad(a.h) + ':' + pad(a.m);
-    timeBtn.addEventListener('click', function(){
-      haptic('light');
-      openPicker(a);
-    });
-
-    var right = document.createElement('div');
-    right.className = 'alarm-right';
-
-    if(state.alarms.length > 1){
-      var del = document.createElement('button');
-      del.className = 'alarm-del';
-      del.type = 'button';
-      del.innerHTML = TRASH_SVG;
-      del.addEventListener('click', function(ev){
-        ev.stopPropagation();
-        var idx = state.alarms.indexOf(a);
-        if(idx > -1){
-          state.alarms.splice(idx, 1);
-          haptic('impact');
-          save();
-          renderAlarms();
-          updateNightInfo();
-        }
-      });
-      right.appendChild(del);
-    }
-
-    var sw = document.createElement('div');
-    sw.className = 'switch' + (a.on ? ' on' : '');
-    sw.addEventListener('click', function(){
-      a.on = !a.on;
-      haptic('impact');
-      save();
-      renderAlarms();
-      updateNightInfo();
-    });
-    right.appendChild(sw);
-
-    card.appendChild(timeBtn);
-    card.appendChild(right);
-    wrap.appendChild(card);
-  });
+function isValidTask(key){
+  for(var i = 0; i < TASKS.length; i++){
+    if(TASKS[i].key === key) return true;
+  }
+  return false;
 }
 
-/* ============================================================
-   7. UI RENDER — MELODIES & TASKS (CARD GRID)
-   ============================================================ */
-var PLAY_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
-var STOP_ICON = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>';
+function taskTitle(key){
+  for(var i = 0; i < TASKS.length; i++){
+    if(TASKS[i].key === key) return TASKS[i].title;
+  }
+  return TASKS[0].title;
+}
+
+var MELODY_SHORT = {
+  soft: 'Нежные переливы',
+  bass: 'Глубокий низкий ритм',
+  classic: 'Золотая середина',
+  summer: 'Лёгкая и светлая',
+  hard: 'Резкий и энергичный'
+};
 
 var ICONS = {
   soft: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
@@ -1714,19 +1740,104 @@ var ICONS = {
   photo: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.6A2.6 2.6 0 0 1 5.6 6h1.1l1-1.6A1.6 1.6 0 0 1 9.1 3.6h5.8a1.6 1.6 0 0 1 1.4.8l1 1.6h1.1A2.6 2.6 0 0 1 21 8.6v7.8A2.6 2.6 0 0 1 18.4 19H5.6A2.6 2.6 0 0 1 3 16.4V8.6z"/><circle cx="12" cy="12.4" r="3.4"/></svg>'
 };
 
-var MELODY_SHORT = {
-  soft: 'Нежные переливы',
-  bass: 'Глубокий низкий ритм',
-  classic: 'Золотая середина',
-  summer: 'Лёгкая и светлая',
-  hard: 'Резкий и энергичный'
-};
+/* ============================================================
+   7. UI RENDER — ALARMS LIST
+   ============================================================ */
+var TRASH_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>';
 
-var TASKS = [
-  { key: 'memory', title: 'Игра на память', desc: 'Повторите огни' },
-  { key: 'math', title: 'Математика', desc: '3 примера подряд' },
-  { key: 'photo', title: 'Фото-квест', desc: 'Сфотографируйте предмет' }
-];
+function melodyTitle(key){
+  if(key === 'custom') return state.customName || 'Своя мелодия';
+  return MELODIES[key] ? MELODIES[key].title : MELODIES.soft.title;
+}
+
+function alarmSubText(a){
+  return '🎵 ' + melodyTitle(a.melody) + ' • 🧩 ' + taskTitle(a.task);
+}
+
+function renderAlarms(){
+  var wrap = $('#alarmsList');
+  wrap.innerHTML = '';
+
+  state.alarms.forEach(function(a){
+    var card = document.createElement('div');
+    card.className = 'alarm card' + (a.on ? '' : ' off');
+
+    var top = document.createElement('div');
+    top.className = 'alarm-top';
+
+    var timeBtn = document.createElement('button');
+    timeBtn.className = 'alarm-time';
+    timeBtn.type = 'button';
+    timeBtn.textContent = pad(a.h) + ':' + pad(a.m);
+    timeBtn.addEventListener('click', function(){
+      haptic('light');
+      openEditor(a);
+    });
+
+    var right = document.createElement('div');
+    right.className = 'alarm-right';
+
+    var testBtn = document.createElement('button');
+    testBtn.className = 'test-btn';
+    testBtn.type = 'button';
+    testBtn.textContent = '🔔 Тест';
+    testBtn.addEventListener('click', function(ev){
+      ev.stopPropagation();
+      haptic('impact');
+      fireAlarm(a, true);
+    });
+    right.appendChild(testBtn);
+
+    var sw = document.createElement('div');
+    sw.className = 'switch' + (a.on ? ' on' : '');
+    sw.addEventListener('click', function(){
+      a.on = !a.on;
+      haptic('impact');
+      save();
+      renderAlarms();
+    });
+    right.appendChild(sw);
+
+    top.appendChild(timeBtn);
+    top.appendChild(right);
+
+    var bottom = document.createElement('div');
+    bottom.className = 'alarm-bottom';
+
+    var sub = document.createElement('div');
+    sub.className = 'alarm-sub';
+    sub.textContent = alarmSubText(a);
+    bottom.appendChild(sub);
+
+    if(state.alarms.length > 1){
+      var del = document.createElement('button');
+      del.className = 'alarm-del';
+      del.type = 'button';
+      del.innerHTML = TRASH_SVG;
+      del.addEventListener('click', function(ev){
+        ev.stopPropagation();
+        var idx = state.alarms.indexOf(a);
+        if(idx > -1){
+          state.alarms.splice(idx, 1);
+          haptic('impact');
+          save();
+          renderAlarms();
+        }
+      });
+      bottom.appendChild(del);
+    }
+
+    card.appendChild(top);
+    card.appendChild(bottom);
+    wrap.appendChild(card);
+  });
+}
+
+/* ============================================================
+   8. PICK CARDS (shared factory)
+   ============================================================ */
+var PLAY_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+var STOP_ICON = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>';
 
 function shimmerCard(card){
   if(!card) return;
@@ -1734,6 +1845,12 @@ function shimmerCard(card){
   void card.offsetWidth;
   card.classList.add('shimmer');
   setTimeout(function(){ card.classList.remove('shimmer'); }, 820);
+}
+
+function shimmerKey(container, key){
+  if(!container) return;
+  var el = container.querySelector('[data-key="' + key + '"]');
+  if(el) shimmerCard(el);
 }
 
 function createPickCard(cfg){
@@ -1801,30 +1918,32 @@ function togglePreview(key){
   }
 }
 
-function renderMelodies(){
-  var wrap = $('#melodyList');
+/* ============================================================
+   9. ALARM EDITOR
+   ============================================================ */
+var editDraft = null;
+
+function renderEditorMelodies(){
+  if(!editDraft) return;
+  var wrap = $('#editMelodyList');
   wrap.innerHTML = '';
 
   MELODY_ORDER.forEach(function(key){
     var m = MELODIES[key];
-    var isSel = (state.melody === key);
-
     var card = createPickCard({
       key: key,
       icon: ICONS[key],
       title: m.title,
       sub: MELODY_SHORT[key] || m.desc,
-      selected: isSel,
+      selected: editDraft.melody === key,
       play: { key: key, playing: (melodyPlaying === key) }
     });
 
     card.addEventListener('click', function(){
-      shimmerCard(card);
+      editDraft.melody = key;
       haptic('select');
-      state.melody = key;
-      save();
-      renderMelodies();
-      shimmerCard(wrap.querySelector('[data-key="' + key + '"]'));
+      renderEditorMelodies();
+      shimmerKey(wrap, key);
     });
 
     wrap.appendChild(card);
@@ -1838,7 +1957,7 @@ function renderMelodies(){
       icon: hasCustom ? ICONS.music : ICONS.upload,
       title: hasCustom ? state.customName : 'Своя мелодия',
       sub: hasCustom ? 'Моя мелодия' : 'Загрузить из «Файлов»',
-      selected: hasCustom && state.melody === 'custom',
+      selected: hasCustom && editDraft.melody === 'custom',
       play: hasCustom ? { key: 'custom', playing: (melodyPlaying === 'custom') } : null,
       extra: hasCustom,
       extraIcon: ICONS.refresh,
@@ -1846,17 +1965,16 @@ function renderMelodies(){
     });
 
     customCard.addEventListener('click', function(){
-      shimmerCard(customCard);
       if(!hasCustom){
         haptic('light');
+        shimmerCard(customCard);
         $('#customUploadInput').click();
         return;
       }
+      editDraft.melody = 'custom';
       haptic('select');
-      state.melody = 'custom';
-      save();
-      renderMelodies();
-      shimmerCard(wrap.querySelector('[data-key="custom"]'));
+      renderEditorMelodies();
+      shimmerKey(wrap, 'custom');
     });
 
     wrap.appendChild(customCard);
@@ -1865,8 +1983,9 @@ function renderMelodies(){
   updateMelodyUI();
 }
 
-function renderTasks(){
-  var wrap = $('#taskList');
+function renderEditorTasks(){
+  if(!editDraft) return;
+  var wrap = $('#editTaskList');
   wrap.innerHTML = '';
 
   TASKS.forEach(function(t, i){
@@ -1875,31 +1994,31 @@ function renderTasks(){
       icon: ICONS[t.key],
       title: t.title,
       sub: t.desc,
-      selected: (state.task === t.key),
+      selected: (editDraft.task === t.key),
       wide: (i === TASKS.length - 1 && TASKS.length % 2 === 1)
     });
 
     card.addEventListener('click', function(){
-      shimmerCard(card);
+      editDraft.task = t.key;
       haptic('select');
-      state.task = t.key;
-      save();
-      renderTasks();
-      shimmerCard(wrap.querySelector('[data-key="' + t.key + '"]'));
+      renderEditorTasks();
+      shimmerKey(wrap, t.key);
     });
 
     wrap.appendChild(card);
   });
 
-  $('#photoSetup').style.display = (state.task === 'photo') ? 'flex' : 'none';
-  renderPhotoSetup();
+  $('#editPhotoSetup').style.display = (editDraft.task === 'photo') ? 'flex' : 'none';
+  renderEditorPhoto();
 }
 
-function renderPhotoSetup(){
-  var thumb = $('#photoThumb');
-  var status = $('#photoStatus');
-  if(state.photoRef){
-    thumb.style.backgroundImage = 'url(' + state.photoRef + ')';
+function renderEditorPhoto(){
+  var thumb = $('#editPhotoThumb');
+  var status = $('#editPhotoStatus');
+  if(!thumb || !status) return;
+
+  if(editDraft && editDraft.photoRef){
+    thumb.style.backgroundImage = 'url(' + editDraft.photoRef + ')';
     thumb.textContent = '';
     status.textContent = 'Снимок сохранён — утром повторите его';
   } else {
@@ -1909,8 +2028,43 @@ function renderPhotoSetup(){
   }
 }
 
+function openEditor(alarm){
+  if(alarm){
+    editDraft = {
+      id: alarm.id,
+      h: alarm.h,
+      m: alarm.m,
+      melody: alarm.melody,
+      task: alarm.task,
+      photoRef: alarm.photoRef || null,
+      isNew: false
+    };
+    $('#editTitle').textContent = 'Настройка будильника';
+  } else {
+    editDraft = {
+      id: null,
+      h: 7,
+      m: 0,
+      melody: 'soft',
+      task: 'memory',
+      photoRef: null,
+      isNew: true
+    };
+    $('#editTitle').textContent = 'Новый будильник';
+  }
+
+  renderEditorMelodies();
+  renderEditorTasks();
+  sheetOpen('editSheet');
+
+  setTimeout(function(){
+    setPickerValue(colH, editDraft ? editDraft.h : 7);
+    setPickerValue(colM, editDraft ? editDraft.m : 0);
+  }, 60);
+}
+
 /* ============================================================
-   8. UI RENDER — PREMIUM
+   10. UI RENDER — PREMIUM
    ============================================================ */
 function updatePremiumUI(){
   var sw = $('#premiumTestSwitch');
@@ -1920,21 +2074,17 @@ function updatePremiumUI(){
   var ins = $('#insuranceSwitch');
   if(state.insurance && state.premium){ ins.classList.add('on'); } else { ins.classList.remove('on'); }
 
-  if(!state.premium && state.melody === 'custom'){
-    state.melody = 'soft';
-    save();
+  if(editDraft){
+    renderEditorMelodies();
+    renderEditorTasks();
   }
-
-  renderMelodies();
-  renderTasks();
 }
 
 /* ============================================================
-   9. PICKER
+   11. PICKER
    ============================================================ */
 var colH = $('#colH');
 var colM = $('#colM');
-var pickerTarget = null;
 var ITEM_H = 44;
 
 function buildCol(el, count, fmtFn){
@@ -1982,30 +2132,8 @@ function setPickerValue(el, idx){
   updateColActive(el);
 }
 
-function openPicker(alarm){
-  pickerTarget = alarm;
-  sheetOpen('pickerSheet');
-  setTimeout(function(){
-    setPickerValue(colH, alarm.h);
-    setPickerValue(colM, alarm.m);
-  }, 40);
-}
-
-$('#pickerDone').addEventListener('click', function(){
-  if(pickerTarget){
-    pickerTarget.h = clamp(Math.round(colH.scrollTop / ITEM_H), 0, 23);
-    pickerTarget.m = clamp(Math.round(colM.scrollTop / ITEM_H), 0, 59);
-    save();
-    renderAlarms();
-    updateNightInfo();
-  }
-  haptic('success');
-  sheetClose('pickerSheet');
-  pickerTarget = null;
-});
-
 /* ============================================================
-   10. SHEETS
+   12. SHEETS
    ============================================================ */
 function sheetOpen(id){
   var el = document.getElementById(id);
@@ -2013,17 +2141,16 @@ function sheetOpen(id){
   el.classList.add('show');
 }
 
-function sheetClose(id){
-  var el = document.getElementById(id);
-  el.classList.remove('show');
-  var any = document.querySelector('.sheet.show');
-  if(!any){ $('#backdrop').classList.remove('show'); }
-}
-
-$('#backdrop').addEventListener('click', function(){
+function closeAllSheets(){
   var sheets = document.querySelectorAll('.sheet.show');
   for(var i = 0; i < sheets.length; i++){ sheets[i].classList.remove('show'); }
   $('#backdrop').classList.remove('show');
+}
+
+$('#backdrop').addEventListener('click', function(){
+  closeAllSheets();
+  stopMelody();
+  editDraft = null;
 });
 
 $('#premiumBtn').addEventListener('click', function(){
@@ -2033,11 +2160,74 @@ $('#premiumBtn').addEventListener('click', function(){
 
 $('#premiumClose').addEventListener('click', function(){
   haptic('light');
-  sheetClose('premiumSheet');
+  closeAllSheets();
+});
+
+/* ---------- SAVE ALARM ---------- */
+$('#editSave').addEventListener('click', function(){
+  if(!editDraft) return;
+
+  var h = clamp(Math.round(colH.scrollTop / ITEM_H), 0, 23);
+  var m = clamp(Math.round(colM.scrollTop / ITEM_H), 0, 59);
+
+  if(editDraft.isNew){
+    state.alarms.push({
+      id: Date.now(),
+      h: h,
+      m: m,
+      on: true,
+      melody: editDraft.melody,
+      task: editDraft.task,
+      photoRef: editDraft.photoRef
+    });
+  } else {
+    for(var i = 0; i < state.alarms.length; i++){
+      if(state.alarms[i].id === editDraft.id){
+        var a = state.alarms[i];
+        a.h = h;
+        a.m = m;
+        a.on = true;
+        a.melody = editDraft.melody;
+        a.task = editDraft.task;
+        a.photoRef = editDraft.photoRef;
+        break;
+      }
+    }
+  }
+
+  save();
+  renderAlarms();
+  stopMelody();
+  haptic('success');
+  closeAllSheets();
+  editDraft = null;
+  toast('Будильник сохранён');
+});
+
+/* ---------- PHOTO FOR EDITOR ---------- */
+$('#editPhotoPick').addEventListener('click', function(){
+  haptic('light');
+  $('#refPhotoInput').click();
+});
+
+$('#refPhotoInput').addEventListener('change', function(e){
+  var f = e.target.files && e.target.files[0];
+  if(!f) return;
+  e.target.value = '';
+  fileToDataURL(f, 700).then(function(dataUrl){
+    if(editDraft){
+      editDraft.photoRef = dataUrl;
+      renderEditorPhoto();
+    }
+    haptic('success');
+    toast('Предмет сохранён');
+  }).catch(function(){
+    toast('Не удалось сохранить фото');
+  });
 });
 
 /* ============================================================
-   11. PHOTO HELPERS (SIGNATURE / COMPARISON)
+   13. PHOTO HELPERS (SIGNATURE / COMPARISON)
    ============================================================ */
 function loadImage(src){
   return new Promise(function(resolve, reject){
@@ -2118,7 +2308,7 @@ function compareSignatures(a, b){
 }
 
 /* ============================================================
-   12. TASK OVERLAYS
+   14. TASK OVERLAYS
    ============================================================ */
 var taskSession = null;
 
@@ -2148,11 +2338,12 @@ document.querySelectorAll('.fs-close').forEach(function(btn){
 
 function startTask(type, opts){
   opts = opts || {};
-  if(type === 'photo' && !state.photoRef){ type = 'math'; }
+  if(type === 'photo' && !opts.photoRef){ type = 'math'; }
 
   taskSession = {
     type: type,
     test: !!opts.test,
+    photoRef: opts.photoRef || null,
     onDone: opts.onDone || null
   };
 
@@ -2161,7 +2352,7 @@ function startTask(type, opts){
 
   if(type === 'memory'){ openMemory(); }
   else if(type === 'math'){ openMath(); }
-  else { openPhoto(); }
+  else { openPhoto(opts.photoRef); }
 }
 
 /* ---------- MEMORY ---------- */
@@ -2369,7 +2560,7 @@ function openMath(){
 }
 
 /* ---------- PHOTO ---------- */
-function openPhoto(){
+function openPhoto(reference){
   var overlay = $('#taskPhoto');
   overlay.classList.add('show');
 
@@ -2392,13 +2583,14 @@ function openPhoto(){
   input.onchange = function(){
     var f = input.files && input.files[0];
     if(!f) return;
+    input.value = '';
 
     resultEl.textContent = 'Сравниваем изображения…';
     shot.style.display = 'none';
 
     fileToDataURL(f, 640).then(function(dataUrl){
       preview.innerHTML = '<img src="' + dataUrl + '" alt="Фото">';
-      return Promise.all([imageSignature(state.photoRef), imageSignature(dataUrl)]).then(function(sigs){
+      return Promise.all([imageSignature(reference), imageSignature(dataUrl)]).then(function(sigs){
         var score = compareSignatures(sigs[0], sigs[1]);
         var pct = Math.round(score * 100);
 
@@ -2426,7 +2618,7 @@ function openPhoto(){
 }
 
 /* ============================================================
-   13. MORNING SCREEN
+   15. MORNING SCREEN
    ============================================================ */
 var WISHES = [
   'Пусть этот день принесёт что-то хорошее. Начните с глубокого вдоха.',
@@ -2451,7 +2643,7 @@ $('#morningClose').addEventListener('click', function(){
 });
 
 /* ============================================================
-   14. NIGHT MODE
+   16. NIGHT MODE
    ============================================================ */
 var wakeLock = null;
 var silentAudio = null;
@@ -2527,39 +2719,19 @@ function stopSilence(){
   }
 }
 
-function nextAlarm(){
-  var now = new Date();
-  var best = null;
-  state.alarms.forEach(function(a){
-    if(!a.on) return;
-    var d = new Date(now.getTime());
-    d.setHours(a.h, a.m, 0, 0);
-    if(d.getTime() <= now.getTime()){ d.setDate(d.getDate() + 1); }
-    if(!best || d.getTime() < best.date.getTime()){
-      best = { date: d, alarm: a };
-    }
-  });
-  return best;
-}
-
-function updateNightInfo(){
-  var el = $('#nightAlarm');
-  if(!el) return;
-  var n = nextAlarm();
-  if(n){
-    el.textContent = 'Будильник — ' + pad(n.alarm.h) + ':' + pad(n.alarm.m);
-  } else {
-    el.textContent = 'Нет активных будильников';
-  }
-}
-
 function enterNight(){
   state.night = true;
-  updateNightInfo();
   $('#nightOverlay').classList.add('show');
   requestWakeLock();
   startSilence();
   haptic('impact');
+
+  if(tg){
+    try{ if(tg.requestFullscreen) tg.requestFullscreen(); }catch(e){}
+    try{ if(tg.BackButton && tg.BackButton.hide) tg.BackButton.hide(); }catch(e){}
+    try{ tg.setHeaderColor('#000000'); }catch(e){}
+    try{ tg.setBackgroundColor('#000000'); }catch(e){}
+  }
 }
 
 function exitNight(){
@@ -2568,6 +2740,12 @@ function exitNight(){
   releaseWakeLock();
   stopSilence();
   haptic('light');
+
+  if(tg){
+    try{ tg.setHeaderColor('#000000'); }catch(e){}
+    try{ tg.setBackgroundColor('#000000'); }catch(e){}
+    try{ if(tg.BackButton && tg.BackButton.show) tg.BackButton.show(); }catch(e){}
+  }
 }
 
 $('#nightBtn').addEventListener('click', function(){
@@ -2585,15 +2763,15 @@ document.addEventListener('visibilitychange', function(){
 });
 
 /* ============================================================
-   15. ALARM ENGINE
+   17. ALARM ENGINE
    ============================================================ */
 var lastMinuteKey = '';
 
-function fireAlarm(alarm){
+function fireAlarm(alarm, isTest){
   if(state.firing) return;
   state.firing = true;
 
-  var key = state.melody;
+  var key = alarm.melody || 'soft';
   if(key === 'custom'){
     getCustomBuffer().then(function(buf){
       if(buf){ playMelody('custom'); }
@@ -2603,12 +2781,16 @@ function fireAlarm(alarm){
     playMelody(key);
   }
 
-  startTask(state.task, {
-    test: false,
+  var type = alarm.task || 'memory';
+  if(type === 'photo' && !alarm.photoRef) type = 'math';
+
+  startTask(type, {
+    test: !!isTest,
+    photoRef: alarm.photoRef,
     onDone: function(){
       stopMelody();
       state.firing = false;
-      showMorning();
+      if(!isTest) showMorning();
     }
   });
 
@@ -2624,7 +2806,7 @@ function checkAlarms(now){
   for(var i = 0; i < state.alarms.length; i++){
     var a = state.alarms[i];
     if(a.on && a.h === h && a.m === m){
-      fireAlarm(a);
+      fireAlarm(a, false);
       return;
     }
   }
@@ -2638,12 +2820,11 @@ function tick(){
   if(key !== lastMinuteKey){
     lastMinuteKey = key;
     checkAlarms(now);
-    updateNightInfo();
   }
 }
 
 /* ============================================================
-   16. EVENT WIRING
+   18. EVENT WIRING
    ============================================================ */
 $('#addAlarmBtn').addEventListener('click', function(){
   haptic('light');
@@ -2655,12 +2836,7 @@ $('#addAlarmBtn').addEventListener('click', function(){
     toast('Максимум 5 будильников');
     return;
   }
-  var h = Math.min(23, 6 + state.alarms.length);
-  state.alarms.push({ id: Date.now(), h: h, m: 0, on: true });
-  save();
-  renderAlarms();
-  updateNightInfo();
-  haptic('success');
+  openEditor(null);
 });
 
 $('#insuranceSwitch').addEventListener('click', function(){
@@ -2677,57 +2853,31 @@ $('#insuranceSwitch').addEventListener('click', function(){
 
 $('#premiumTestSwitch').addEventListener('click', function(){
   state.premium = !state.premium;
-  if(!state.premium){ state.insurance = false; }
+  if(!state.premium){
+    state.insurance = false;
+    state.alarms.forEach(function(a){
+      if(a.melody === 'custom'){ a.melody = 'soft'; }
+    });
+    if(editDraft && editDraft.melody === 'custom'){ editDraft.melody = 'soft'; }
+  }
   save();
   haptic('impact');
   updatePremiumUI();
-});
-
-$('#testTaskBtn').addEventListener('click', function(){
-  haptic('light');
-  if(state.task === 'photo' && !state.photoRef){
-    toast('Сначала сделайте фото предмета');
-    return;
-  }
-  startTask(state.task, {
-    test: true,
-    onDone: function(skipped){
-      if(!skipped) toast('Задание выполнено ✓');
-    }
-  });
-});
-
-$('#photoPick').addEventListener('click', function(){
-  haptic('light');
-  $('#refPhotoInput').click();
-});
-
-$('#refPhotoInput').addEventListener('change', function(e){
-  var f = e.target.files && e.target.files[0];
-  if(!f) return;
-  fileToDataURL(f, 700).then(function(dataUrl){
-    state.photoRef = dataUrl;
-    return idbSet('photoRef', dataUrl);
-  }).then(function(){
-    renderPhotoSetup();
-    haptic('success');
-    toast('Предмет сохранён');
-  }).catch(function(){
-    toast('Не удалось сохранить фото');
-  });
+  renderAlarms();
 });
 
 $('#customUploadInput').addEventListener('change', function(e){
   var f = e.target.files && e.target.files[0];
   if(!f) return;
+  e.target.value = '';
   if(f.arrayBuffer){
     f.arrayBuffer().then(function(ab){
       return idbSet('customAudio', ab).then(function(){
         customDecoded = null;
         state.customName = f.name.replace(/\.[^.]+$/, '');
-        state.melody = 'custom';
+        if(editDraft){ editDraft.melody = 'custom'; }
         save();
-        renderMelodies();
+        renderEditorMelodies();
         haptic('success');
         toast('Мелодия загружена');
       });
@@ -2738,26 +2888,17 @@ $('#customUploadInput').addEventListener('change', function(e){
 });
 
 /* ============================================================
-   17. BOOT
+   19. BOOT
    ============================================================ */
 function boot(){
   renderAlarms();
-  renderTasks();
   updatePremiumUI();
-  updateNightInfo();
   updateClockUI(new Date());
   lastMinuteKey = new Date().getHours() + ':' + new Date().getMinutes();
   setInterval(tick, 1000);
 
-  idbGet('photoRef').then(function(v){
-    if(v){
-      state.photoRef = v;
-      renderPhotoSetup();
-    }
-  }).catch(function(){});
-
   setTimeout(function(){
-    setPickerValue(colH, 6);
+    setPickerValue(colH, 7);
     setPickerValue(colM, 0);
   }, 200);
 }
