@@ -993,11 +993,11 @@
   }
   .night.show{ opacity:1; pointer-events:auto; }
   .night-clock{
-    font-size:76px;
+    font-size:84px;
     font-weight:200;
     letter-spacing:-3.2px;
     line-height:1;
-    color:#2C2C2E;
+    color:#262628;
     font-variant-numeric:tabular-nums;
     text-align:center;
   }
@@ -1399,6 +1399,7 @@ var state = {
   insurance: false,
   customAudioName: '',
   firing: false,
+  firingAlarm: null,
   night: false
 };
 
@@ -1479,46 +1480,95 @@ var NOTE = {
 var audioCtx = null;
 var player = null;
 var previewKey = null;
+var audioUnlocked = false;
 
 function getCtx(){
   if(!audioCtx){
     var AC = window.AudioContext || window.webkitAudioContext;
     if(!AC) return null;
-    audioCtx = new AC();
+    try{ audioCtx = new AC(); }catch(e){ return null; }
   }
-  if(audioCtx.state === 'suspended'){ audioCtx.resume().catch(function(){}); }
+  if(audioCtx.state === 'suspended'){
+    try{ audioCtx.resume().catch(function(){}); }catch(e){}
+  }
   return audioCtx;
 }
 
+/* Проигрывает короткий почти-бесшумный импульс, чтобы браузер разблокировал звук */
+function unlockAudio(){
+  var ctx = getCtx();
+  if(!ctx) return Promise.resolve(false);
+
+  var doUnlock = function(){
+    try{
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      var now = ctx.currentTime;
+      gain.gain.setValueAtTime(0.0001, now);
+      osc.frequency.setValueAtTime(440, now);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.05);
+      audioUnlocked = true;
+    }catch(e){}
+    return true;
+  };
+
+  if(ctx.state === 'running'){
+    return Promise.resolve(doUnlock());
+  }
+  return ctx.resume().then(doUnlock).catch(function(){ return false; });
+}
+
+/* Универсальный обработчик первого жеста — разблокирует Web Audio API */
+(function setupAudioUnlock(){
+  var events = ['pointerdown','touchstart','touchend','click','keydown'];
+  var handler = function(){
+    if(!audioUnlocked){
+      unlockAudio();
+    } else if(audioCtx && audioCtx.state === 'suspended'){
+      try{ audioCtx.resume().catch(function(){}); }catch(e){}
+    }
+  };
+  for(var i=0;i<events.length;i++){
+    document.addEventListener(events[i], handler, { passive:true });
+  }
+})();
+
 function tone(ctx, out, t, freq, dur, type, gain, attack){
-  var o = ctx.createOscillator();
-  o.type = type || 'sine';
-  o.frequency.setValueAtTime(freq, t);
-  var g = ctx.createGain();
-  var a = (attack === undefined) ? 0.02 : attack;
-  var peak = Math.max(gain, 0.0003);
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(peak, t + a);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g);
-  g.connect(out);
-  o.start(t);
-  o.stop(t + dur + 0.05);
+  try{
+    var o = ctx.createOscillator();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t);
+    var g = ctx.createGain();
+    var a = (attack === undefined) ? 0.02 : attack;
+    var peak = Math.max(gain, 0.0003);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g);
+    g.connect(out);
+    o.start(t);
+    o.stop(t + dur + 0.05);
+  }catch(e){}
 }
 
 function sweep(ctx, out, t, f0, f1, dur, gain){
-  var o = ctx.createOscillator();
-  o.type = 'sine';
-  o.frequency.setValueAtTime(f0, t);
-  o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-  var g = ctx.createGain();
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(Math.max(gain, 0.0003), t + 0.012);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g);
-  g.connect(out);
-  o.start(t);
-  o.stop(t + dur + 0.05);
+  try{
+    var o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(gain, 0.0003), t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g);
+    g.connect(out);
+    o.start(t);
+    o.stop(t + dur + 0.05);
+  }catch(e){}
 }
 
 function playMelody(key){
@@ -1528,32 +1578,42 @@ function playMelody(key){
   var ctx = getCtx();
   if(!ctx) return;
 
-  var master = ctx.createGain();
-  master.gain.setValueAtTime(0.0001, ctx.currentTime);
-  master.gain.exponentialRampToValueAtTime(0.9, ctx.currentTime + 0.55);
+  var startPlayback = function(){
+    try{
+      var master = ctx.createGain();
+      master.gain.setValueAtTime(0.0001, ctx.currentTime);
+      master.gain.exponentialRampToValueAtTime(0.9, ctx.currentTime + 0.55);
 
-  var comp = ctx.createDynamicsCompressor();
-  comp.threshold.value = -16;
-  comp.knee.value = 24;
-  comp.ratio.value = 8;
-  comp.attack.value = 0.003;
-  comp.release.value = 0.25;
+      var comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -16;
+      comp.knee.value = 24;
+      comp.ratio.value = 8;
+      comp.attack.value = 0.003;
+      comp.release.value = 0.25;
 
-  master.connect(comp);
-  comp.connect(ctx.destination);
+      master.connect(comp);
+      comp.connect(ctx.destination);
 
-  var next = ctx.currentTime + 0.12;
-  m.schedule(ctx, master, next);
-  next += m.loop;
-
-  var timer = setInterval(function(){
-    if(next < ctx.currentTime + 2.2){
+      var next = ctx.currentTime + 0.12;
       m.schedule(ctx, master, next);
       next += m.loop;
-    }
-  }, 450);
 
-  player = { type:'synth', master:master, comp:comp, timer:timer };
+      var timer = setInterval(function(){
+        if(next < ctx.currentTime + 2.2){
+          m.schedule(ctx, master, next);
+          next += m.loop;
+        }
+      }, 450);
+
+      player = { type:'synth', master:master, comp:comp, timer:timer };
+    }catch(e){}
+  };
+
+  if(ctx.state === 'running'){
+    startPlayback();
+  } else {
+    ctx.resume().then(startPlayback).catch(startPlayback);
+  }
 }
 
 function stopMelody(){
@@ -1641,16 +1701,27 @@ function getCustomBuffer(){
 function playCustomBufferDirect(buf){
   var ctx = getCtx();
   if(!ctx || !buf) return;
-  var src = ctx.createBufferSource();
-  src.buffer = buf;
-  src.loop = true;
-  var g = ctx.createGain();
-  g.gain.setValueAtTime(0.0001, ctx.currentTime);
-  g.gain.exponentialRampToValueAtTime(0.85, ctx.currentTime + 0.45);
-  src.connect(g);
-  g.connect(ctx.destination);
-  src.start();
-  player = { type:'custom', source:src, gain:g };
+
+  var startPlayback = function(){
+    try{
+      var src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.85, ctx.currentTime + 0.45);
+      src.connect(g);
+      g.connect(ctx.destination);
+      src.start();
+      player = { type:'custom', source:src, gain:g };
+    }catch(e){}
+  };
+
+  if(ctx.state === 'running'){
+    startPlayback();
+  } else {
+    ctx.resume().then(startPlayback).catch(startPlayback);
+  }
 }
 
 /* ============================================================
@@ -1683,6 +1754,7 @@ function createSilentWavUrl(){
   writeStr(36,'data');
   view.setUint32(40, n*2, true);
 
+  /* очень тихий шум — гарантирует, что медиа-сессия живая, но не слышен */
   for(var i=0;i<n;i++){
     var v = (Math.random()*2 - 1) * 2;
     view.setInt16(44 + i*2, v, true);
@@ -1691,7 +1763,7 @@ function createSilentWavUrl(){
   return URL.createObjectURL(new Blob([buf], { type:'audio/wav' }));
 }
 
-function startKeepAlive(){
+function startKeepAlive(skipMediaSession){
   var el = document.getElementById('bgKeepAlive');
   if(!el) return;
   try{
@@ -1702,15 +1774,38 @@ function startKeepAlive(){
     keepAliveStarted = true;
   }catch(e){}
   requestWakeLock();
-  updateMediaSession();
+  if(!skipMediaSession) updateMediaSession();
+}
+
+function resumeKeepAlive(){
+  var el = document.getElementById('bgKeepAlive');
+  if(el){
+    try{
+      if(!el.src){ el.src = createSilentWavUrl(); }
+      el.volume = 0.01;
+      var p = el.play();
+      if(p && p.catch){ p.catch(function(){}); }
+    }catch(e){}
+  }
+  requestWakeLock();
 }
 
 function requestWakeLock(){
   if(!('wakeLock' in navigator)) return;
+  if(wakeLock) return;
   try{
     navigator.wakeLock.request('screen').then(function(lock){
       wakeLock = lock;
-      lock.addEventListener('release', function(){ wakeLock = null; });
+      lock.addEventListener('release', function(){
+        wakeLock = null;
+        if(state.night && document.visibilityState === 'visible'){
+          setTimeout(function(){
+            if(state.night && !wakeLock && document.visibilityState === 'visible'){
+              requestWakeLock();
+            }
+          }, 600);
+        }
+      });
     }).catch(function(){});
   }catch(e){}
 }
@@ -1723,6 +1818,7 @@ function releaseWakeLock(){
 }
 
 function updateMediaSession(){
+  if(state.firing) return;
   if(!('mediaSession' in navigator)) return;
   try{
     if(window.MediaMetadata){
@@ -1735,14 +1831,83 @@ function updateMediaSession(){
     navigator.mediaSession.playbackState = 'playing';
     navigator.mediaSession.setActionHandler('play', function(){ startKeepAlive(); });
     navigator.mediaSession.setActionHandler('pause', function(){});
+    try{ navigator.mediaSession.setActionHandler('stop', function(){}); }catch(e){}
   }catch(e){}
+}
+
+/* ---------- Блокировка паузы на экране блокировки во время будильника ---------- */
+function setAlarmMediaSession(){
+  if(!('mediaSession' in navigator)) return;
+  try{
+    if(window.MediaMetadata){
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: 'Умный будильник — Выполни задание!',
+        artist: 'Просыпайся легко!',
+        album: 'Умный будильник'
+      });
+    }
+    navigator.mediaSession.playbackState = 'playing';
+
+    try{
+      navigator.mediaSession.setActionHandler('play', function(){
+        resumeAlarmSound();
+      });
+    }catch(e){}
+
+    try{
+      navigator.mediaSession.setActionHandler('pause', function(){
+        if(!state.firing) return;
+        try{ stopMelody(); }catch(e){}
+        setTimeout(function(){
+          if(state.firing){
+            resumeAlarmSound();
+            resumeKeepAlive();
+          }
+        }, 500);
+      });
+    }catch(e){}
+
+    try{
+      navigator.mediaSession.setActionHandler('stop', function(){
+        if(!state.firing) return;
+        try{ stopMelody(); }catch(e){}
+        setTimeout(function(){
+          if(state.firing){
+            resumeAlarmSound();
+            resumeKeepAlive();
+          }
+        }, 500);
+      });
+    }catch(e){}
+  }catch(e){}
+}
+
+function resumeAlarmSound(){
+  if(!state.firing) return;
+  var a = state.firingAlarm;
+  if(!a) return;
+  var key = a.melody || 'soft';
+  if(key === 'custom'){
+    getCustomBuffer().then(function(buf){
+      if(!state.firing) return;
+      if(buf) playCustomBufferDirect(buf);
+      else playMelody('soft');
+    }).catch(function(){ if(state.firing) playMelody('soft'); });
+  } else {
+    playMelody(MELODIES[key] ? key : 'soft');
+  }
+}
+
+function restoreMediaSession(){
+  if(state.firing) return;
+  updateMediaSession();
 }
 
 /* unlock audio + keep-alive on first gesture */
 document.addEventListener('pointerdown', function once(){
   document.removeEventListener('pointerdown', once);
   startKeepAlive();
-  getCtx();
+  unlockAudio();
 }, { passive:true });
 
 document.addEventListener('visibilitychange', function(){
@@ -1831,6 +1996,7 @@ function renderAlarmCard(){
   test.textContent = '🔔 Тест';
   test.addEventListener('click', function(){
     haptic('impact');
+    unlockAudio();
     fireAlarm(a, true);
   });
 
@@ -2075,6 +2241,9 @@ function togglePreview(key){
   if(previewKey === key){ stopPreview(); return; }
 
   stopMelody();
+
+  /* Разблокируем аудио перед запуском предпросмотра */
+  unlockAudio();
 
   if(key === 'custom'){
     getCustomBuffer().then(function(buf){
@@ -2601,6 +2770,7 @@ function enterNight(){
   document.getElementById('nightOverlay').classList.add('show');
   requestWakeLock();
   startKeepAlive();
+  unlockAudio();
   stopPreview();
   haptic('impact');
 
@@ -2636,8 +2806,15 @@ var lastMinuteKey = '';
 function fireAlarm(alarm, isTest){
   if(state.firing) return;
   state.firing = true;
+  state.firingAlarm = alarm;
 
   stopPreview();
+
+  /* Разблокируем аудио-контекст перед первым тоном */
+  var ctx = getCtx();
+  if(ctx && ctx.state !== 'running'){
+    try{ ctx.resume().catch(function(){}); }catch(e){}
+  }
 
   var key = alarm.melody || 'soft';
   if(key === 'custom'){
@@ -2649,6 +2826,29 @@ function fireAlarm(alarm, isTest){
     playMelody(MELODIES[key] ? key : 'soft');
   }
 
+  /* Устанавливаем "защищённую" медиа-сессию с красивым заголовком */
+  setAlarmMediaSession();
+
+  /* Safety: если через 1.2 сек звук так и не пошёл — пробуем ещё раз */
+  setTimeout(function(){
+    if(state.firing && !player){
+      resumeAlarmSound();
+    }
+  }, 1200);
+
+  /* Если AudioContext всё ещё suspended (не было жеста) — 
+     повторим воспроизведение при следующем касании */
+  if(ctx && ctx.state === 'suspended'){
+    var retryOnGesture = function(){
+      document.removeEventListener('pointerdown', retryOnGesture);
+      if(state.firing){
+        try{ ctx.resume().catch(function(){}); }catch(e){}
+        resumeAlarmSound();
+      }
+    };
+    document.addEventListener('pointerdown', retryOnGesture, { passive:true });
+  }
+
   var type = alarm.task || 'memory';
   if(type === 'photo' && !alarm.photoRef){ type = 'math'; }
 
@@ -2658,6 +2858,9 @@ function fireAlarm(alarm, isTest){
     onDone: function(skipped){
       stopMelody();
       state.firing = false;
+      state.firingAlarm = null;
+      /* Возвращаем обычную медиа-сессию */
+      restoreMediaSession();
       if(!isTest && !skipped){ showMorning(); }
     }
   });
